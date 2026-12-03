@@ -1,8 +1,8 @@
 {
   "updated": {
-    "at": "2026-12-03T12:15:13.011Z",
-    "by": "GauriPBizzFly",
-    "what": "UI-08 merged (#44)"
+    "at": "2026-12-03T12:38:34.270Z",
+    "by": "PravinBizzFly",
+    "what": "UI-10 in progress"
   },
   "steps": [
     {
@@ -748,9 +748,22 @@
         "A3"
       ],
       "when": "",
-      "status": "not_started",
+      "status": "in_progress",
       "note": "",
-      "prs": []
+      "prs": [],
+      "updated": {
+        "at": "2026-12-03T12:38:34.270Z",
+        "by": "PravinBizzFly",
+        "what": "branch ui/10-invite-accept"
+      },
+      "history": [
+        {
+          "status": "in_progress",
+          "at": "2026-12-03T12:38:34.270Z",
+          "by": "PravinBizzFly",
+          "what": "branch ui/10-invite-accept"
+        }
+      ]
     },
     {
       "order": "13",
