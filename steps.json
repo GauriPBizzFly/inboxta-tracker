@@ -1,8 +1,8 @@
 {
   "updated": {
-    "at": "2026-12-03T13:21:55.636Z",
+    "at": "2026-12-03T13:35:40.782Z",
     "by": "GauriPBizzFly",
-    "what": "B2 PR raised (#48)"
+    "what": "B2 slice merged (#48)"
   },
   "steps": [
     {
@@ -1003,7 +1003,7 @@
       ],
       "when": "",
       "slices": true,
-      "status": "pr_raised",
+      "status": "in_progress",
       "note": "",
       "prs": [
         {
@@ -1020,13 +1020,15 @@
           "title": "feat(B2): categories v2, five-level priority with a reason, owner corrections (slice 2)",
           "url": "https://github.com/rahul1xl/MailAgent/pull/48",
           "author": "GauriPBizzFly",
-          "state": "open"
+          "state": "merged",
+          "merged_by": "GauriPBizzFly",
+          "merged_at": "2026-12-03T13:35:24Z"
         }
       ],
       "updated": {
-        "at": "2026-12-03T13:21:55.636Z",
+        "at": "2026-12-03T13:35:40.782Z",
         "by": "GauriPBizzFly",
-        "what": "PR #48 opened"
+        "what": "PR #48 merged (slice)"
       },
       "history": [
         {
@@ -1052,6 +1054,12 @@
           "at": "2026-12-03T13:21:55.636Z",
           "by": "GauriPBizzFly",
           "what": "PR #48 opened"
+        },
+        {
+          "status": "in_progress",
+          "at": "2026-12-03T13:35:40.782Z",
+          "by": "GauriPBizzFly",
+          "what": "PR #48 merged (slice)"
         }
       ]
     },
