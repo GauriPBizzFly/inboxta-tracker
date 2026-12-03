@@ -7,129 +7,88 @@
 <title>InBoxta build progress</title>
 <style>
   :root {
-    --bg: #f6f5f1; --panel: #ffffff; --fg: #1f1e1d; --muted: #66645f; --line: #e4e1d8; --track: #ebe8e0;
-    --done: #2f7d4f; --review: #d36b00; --progress: #2563eb; --ready: #0e7490; --waiting: #8a877f; --bad: #b3261e;
-    --radius: 12px;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --color-bg: #faf9f5; --color-panel: #ffffff; --color-fg: #1f1e1d; --color-fg-muted: #73726c; --color-border-line: #e5e3dc;
+    --color-ok: #10712a; --color-warn: #a86400; --color-bad: #b3261e;
+    --p1: #257de0; --p2: #e2632a; --p3: #13a08f;
+    --radius: 10px; --gap-xs: 4px; --gap-sm: 8px; --gap-md: 16px; --gap-xl: 40px; --pad-sm: 8px; --pad-md: 14px; --pad-lg: 18px;
+    --fs-title: 30px; --fs-heading: 18px; --fs-body: 15px; --fs-caption: 13px; --fw-medium: 600;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --serif: Georgia, "Times New Roman", serif;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #1b1a18; --panel: #262523; --fg: #eeece6; --muted: #a29f96; --line: #3a3935; --track: #34332f;
-      --done: #4aa86f; --review: #d4761a; --progress: #5b8def; --ready: #3fb0c6; --waiting: #8f8c84; --bad: #f2867f; }
+    :root { --color-bg: #1f1e1d; --color-panel: #2a2927; --color-fg: #eeece6; --color-fg-muted: #a29f96; --color-border-line: #3d3c38;
+      --color-ok: #4aa86f; --color-warn: #d9922e; --color-bad: #f2867f; --p1: #5b9cf0; --p2: #ef8552; --p3: #3cc2b0; }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--fg); line-height: 1.5; }
-  main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 56px; display: flex; flex-direction: column; gap: 36px; }
-  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 34px; margin: 0; }
-  h2 { font-size: 20px; font-weight: 600; margin: 0; }
-  h3 { font-size: 17px; font-weight: 600; margin: 0; }
-  h4 { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 18px 0 8px; }
-  p { margin: 0; }
-  .muted { color: var(--muted); }
-  .small { font-size: 13px; }
-  .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-  .section-head p { color: var(--muted); font-size: 14px; }
-  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+  body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--sans); font-size: var(--fs-body); line-height: 1.45; }
+  .bt { max-width: 1440px; margin: 0 auto; padding: 24px 20px 56px; display: flex; flex-direction: column; gap: var(--gap-xl); }
+  .bt h1 { font-family: var(--serif); font-weight: 400; font-size: var(--fs-title); margin: 0 0 var(--gap-sm); }
+  .bt h2 { font-size: var(--fs-heading); font-weight: var(--fw-medium); margin: 0 0 var(--gap-xs); }
+  .bt-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--gap-md); flex-wrap: wrap; }
+  .bt-fresh { color: var(--color-fg-muted); font-size: var(--fs-caption); }
+  .bt-muted { color: var(--color-fg-muted); font-size: var(--fs-caption); margin: var(--gap-sm) 0 0; }
+  .bt-bar { height: 10px; border-radius: 5px; background: var(--color-border-line); overflow: hidden; }
+  .bt-bar > div { height: 100%; background: var(--color-ok); }
+  .bt-top .bt-bar { margin-top: var(--gap-md); }
+  .bt-alert { border: 1px solid var(--color-bad); border-radius: var(--radius); padding: var(--pad-md) var(--pad-lg); color: var(--color-bad); }
 
-  /* Header */
-  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
-  .intro { color: var(--muted); margin-top: 6px; max-width: 620px; }
-  .live { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; white-space: nowrap; }
-  .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--done); }
-  .live.stale i { background: var(--waiting); }
+  .bt-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--gap-md); margin-top: var(--gap-md); }
+  .bt-tile { --accent: var(--color-fg-muted); background: var(--color-panel); border: 1px solid var(--color-border-line); border-top: 4px solid var(--accent); border-radius: var(--radius); padding: var(--pad-md); display: flex; flex-direction: column; gap: 2px; }
+  .bt-tile.t-done { --accent: var(--color-ok); }
+  .bt-tile.t-running { --accent: var(--color-warn); }
+  .bt-tile-label { color: var(--color-fg-muted); font-size: var(--fs-caption); }
+  .bt-tile-n { font-family: var(--serif); font-weight: 700; font-size: var(--fs-title); font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .bt-tile-sub { color: var(--color-fg-muted); font-size: var(--fs-caption); }
 
-  /* Hero */
-  .hero { padding: 24px; display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; }
-  .pct { font-size: 56px; font-weight: 650; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
-  .pct-sub { color: var(--muted); margin-top: 6px; }
-  .seg { display: flex; gap: 2px; height: 12px; border-radius: 6px; overflow: hidden; background: var(--track); }
-  .seg > span { height: 100%; }
-  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; font-size: 13px; color: var(--muted); }
-  .legend b { color: var(--fg); font-variant-numeric: tabular-nums; }
-  .key { display: inline-flex; align-items: center; gap: 6px; }
-  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
-  .latest { margin-top: 14px; font-size: 14px; }
+  .bt-arrow { color: var(--color-fg-muted); font-size: var(--fs-caption); margin: 0 0 var(--gap-sm); }
+  .bt-filter { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm); }
+  .bt-filter-label { color: var(--color-fg-muted); font-size: var(--fs-caption); margin-right: var(--gap-xs); }
+  .bt-fbtn { font: inherit; color: var(--color-fg); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 6px 14px; cursor: pointer; display: inline-flex; gap: 8px; align-items: baseline; }
+  .bt-fbtn[aria-pressed='true'] { background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
+  .bt-fbtn small { opacity: 0.75; font-size: var(--fs-caption); font-variant-numeric: tabular-nums; }
 
-  /* Stat tiles */
-  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-  .tile { text-align: left; font: inherit; color: inherit; padding: 16px 18px; cursor: pointer; transition: border-color .15s, transform .15s; }
-  .tile:hover, .tile:focus-visible { border-color: var(--fg); outline: none; }
-  .tile .label { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
-  .tile .value { font-size: 30px; font-weight: 650; font-variant-numeric: tabular-nums; margin: 4px 0 2px; }
-  .tile .hint { font-size: 13px; color: var(--muted); }
+  .bt-table-wrap { overflow-x: auto; border: 1px solid var(--color-border-line); border-radius: var(--radius); margin-top: var(--gap-md); }
+  .bt-table { width: 100%; border-collapse: collapse; font-size: var(--fs-caption); }
+  .bt-table th { text-align: left; background: var(--color-fg); color: var(--color-bg); font-weight: var(--fw-medium); padding: 8px 10px; white-space: nowrap; }
+  .bt-table td { padding: 7px 10px; border-top: 1px solid var(--color-border-line); vertical-align: top; line-height: 1.4; }
+  .bt-table tbody tr:nth-child(even) td { background: var(--color-panel); }
+  .bt-table td.c-no { color: var(--color-fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bt-table td.c-step { min-width: 200px; }
+  .bt-table td.c-deps, .bt-table td.c-when { color: var(--color-fg-muted); min-width: 130px; }
+  .bt-status { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: var(--fw-medium); }
+  .bt-status::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+  .bt-owner-name { font-weight: var(--fw-medium); }
+  .bt-dep-open { color: var(--color-fg); font-weight: var(--fw-medium); cursor: help; }
 
-  .alert { border: 1px solid var(--bad); color: var(--bad); border-radius: var(--radius); padding: 12px 16px; }
+  .bt-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--gap-md); align-items: start; margin-top: var(--gap-md); }
+  .bt-col { --accent: var(--color-fg-muted); background: var(--color-panel); border: 1px solid var(--color-border-line); border-top: 4px solid var(--accent); border-radius: var(--radius); padding: var(--pad-md); display: flex; flex-direction: column; gap: var(--gap-sm); min-width: 0; }
+  .bt-col.c-ready { --accent: var(--p1); }
+  .bt-col.c-done { --accent: var(--color-ok); }
+  .bt-col.c-running { --accent: var(--color-warn); }
+  .bt-col-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--gap-sm); }
+  .bt-col-title { font-weight: var(--fw-medium); }
+  .bt-col-count { font-family: var(--serif); font-size: var(--fs-heading); font-variant-numeric: tabular-nums; color: var(--accent); }
+  .bt-col-hint { margin: 0; color: var(--color-fg-muted); font-size: var(--fs-caption); line-height: 1.4; }
+  .bt-cards { display: flex; flex-direction: column; gap: var(--gap-sm); }
+  .bt-card { background: var(--color-bg); border: 1px solid var(--color-border-line); border-left: 3px solid var(--accent); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+  .bt-card-title { font-weight: var(--fw-medium); line-height: 1.35; }
+  .bt-card-line { color: var(--color-fg-muted); font-size: var(--fs-caption); line-height: 1.4; }
+  .bt-card-line b { color: var(--color-fg); font-weight: var(--fw-medium); }
+  .bt-tag { display: inline-block; align-self: flex-start; padding: 0 8px; border-radius: 999px; font-size: var(--fs-caption); border: 1px solid currentColor; }
+  .bt-empty { color: var(--color-fg-muted); font-size: var(--fs-caption); padding: var(--pad-sm) 0; }
 
-  /* People */
-  .people { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
-  .person { padding: 20px; }
-  .person-head { display: flex; align-items: center; gap: 12px; }
-  .avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 650; color: #fff; flex: none; }
-  .role { color: var(--muted); font-size: 13px; }
-  .mini { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 13px; color: var(--muted); }
-  .mini .bar { flex: 1; }
-  .mini b { color: var(--fg); }
-  ul.items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
-  ul.next { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
-  .note { display: block; color: var(--muted); font-size: 13px; margin-top: 3px; }
-  .none { color: var(--muted); font-size: 14px; }
-
-  /* Bars */
-  .bar { height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
-  .bar > span { display: block; height: 100%; background: var(--done); border-radius: 4px; transition: width .4s ease; }
-
-  /* Areas */
-  .areas { padding: 8px 20px; }
-  .area { display: grid; grid-template-columns: minmax(180px, 2fr) 3fr 110px; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-  .area:last-child { border-bottom: 0; }
-  .area-n { font-size: 13px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
-  .area-n b { color: var(--fg); }
-
-  /* Status chip: colour dot + label, text stays in the text ink */
-  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 1px 9px 1px 7px; border-radius: 999px; font-size: 12px; white-space: nowrap; border: 1px solid var(--line); background: var(--bg); color: var(--fg); vertical-align: 1px; margin-right: 8px; }
-  .chip .dot { width: 8px; height: 8px; border-radius: 50%; }
-  .step { font-weight: 600; }
-  .code { color: var(--muted); font-size: 12px; margin-left: 6px; font-weight: 400; }
-
-  /* Activity */
-  .activity { padding: 4px 20px; }
-  .day { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; padding: 14px 0 4px; }
-  .event { display: grid; grid-template-columns: 70px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
-  .event:last-child { border-bottom: 0; }
-  .event time { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; padding-top: 1px; }
-
-  /* Steps table */
-  .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
-  .tools button { font: inherit; font-size: 13px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
-  .tools button[aria-pressed="true"] { border-color: var(--fg); background: var(--fg); color: var(--panel); }
-  .tools input { font: inherit; font-size: 14px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); min-width: 220px; margin-left: auto; }
-  .table { overflow-x: auto; }
-  td:nth-child(2) { min-width: 260px; width: 38%; } td:nth-child(4) { width: 34%; }
-  table { width: 100%; border-collapse: collapse; }
-  th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); text-transform: uppercase; letter-spacing: .05em; }
-  td { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 14px; }
-  tr:last-child td { border-bottom: 0; }
-
-  details > summary { cursor: pointer; font-size: 18px; font-weight: 600; }
-  details[open] > summary { margin-bottom: 12px; }
-  .how dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0 0 14px; font-size: 14px; }
-  .how dd { margin: 0; color: var(--muted); }
-  .how p { color: var(--muted); font-size: 14px; max-width: 760px; margin-bottom: 8px; }
-  .error { color: var(--bad); }
-
-  @media (max-width: 760px) {
-    .tiles { grid-template-columns: repeat(2, 1fr); }
-    .hero { grid-template-columns: 1fr; gap: 18px; }
-  }
-  @media (max-width: 520px) {
-    h1 { font-size: 27px; } .pct { font-size: 46px; }
-    .area { grid-template-columns: 1fr auto; } .area .bar { grid-column: 1 / -1; grid-row: 2; }
-    .event { grid-template-columns: 1fr; gap: 2px; }
-    .tools input { margin-left: 0; width: 100%; }
-  }
+  .bt-areas { display: flex; flex-direction: column; gap: var(--gap-md); max-width: 760px; margin-top: var(--gap-md); }
+  .bt-area { display: grid; grid-template-columns: minmax(150px, 2fr) 3fr auto; align-items: center; gap: var(--gap-md); }
+  .bt-area-n { font-size: var(--fs-caption); color: var(--color-fg-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .bt-area-n b { color: var(--color-fg); }
+  @media (max-width: 520px) { .bt-area { grid-template-columns: 1fr auto; } .bt-area .bt-bar { grid-column: 1 / -1; grid-row: 2; } .bt h1 { font-size: 26px; } }
+  .bt details > summary { cursor: pointer; font-size: var(--fs-heading); font-weight: var(--fw-medium); }
+  .bt details[open] > summary { margin-bottom: var(--gap-sm); }
+  .bt-how p { margin: 0 0 var(--gap-sm); color: var(--color-fg-muted); max-width: 760px; }
+  .bt-error { color: var(--color-bad); }
 </style>
 </head>
 <body>
-<div id="root"><main><h1>InBoxta build progress</h1><p class="muted">Loading the plan…</p></main></div>
+<div id="root"><div class="bt"><h1>InBoxta build progress</h1><p class="bt-muted">Loading the plan…</p></div></div>
 <noscript><p style="padding:20px">This page needs JavaScript.</p></noscript>
 
 <script type="module">
@@ -139,24 +98,11 @@ import htm from 'https://esm.sh/htm@3.1.1';
 
 const html = htm.bind(React.createElement);
 const REFRESH_MS = 60 * 1000;
-
-// What each status means, in plain words. Colours come from CSS variables (validated for colour-blind readers).
-const STATES = {
-  merged:      { label: 'Done',          color: 'var(--done)',     hint: 'Finished and part of the product' },
-  done:        { label: 'Done',          color: 'var(--done)',     hint: 'Finished and part of the product' },
-  pr_raised:   { label: 'In review',     color: 'var(--review)',   hint: 'Built; a teammate is checking it' },
-  in_progress: { label: 'In progress',   color: 'var(--progress)', hint: 'Someone is building it now' },
-  blocked:     { label: 'Blocked',       color: 'var(--bad)',      hint: 'Stuck; needs a decision or help' },
-  ready:       { label: 'Can start now', color: 'var(--ready)',    hint: 'Nothing in the way; free to pick up' },
-  waiting:     { label: 'Waiting',       color: 'var(--waiting)',  hint: 'Needs earlier steps finished first' },
-  not_started: { label: 'Not started',   color: 'var(--waiting)',  hint: '' },
-};
-const ACTIVE = ['in_progress', 'pr_raised', 'blocked'];
-const PEOPLE = [
-  { name: 'Gauri', role: 'Email and AI features, Google verification', color: '#2563eb' },
-  { name: 'Pravin', role: 'Screens and design', color: '#d36b00' },
-  { name: 'Yamini', role: 'Screens', color: '#2f7d4f' },
-];
+const PEOPLE = ['Gauri', 'Pravin', 'Yamini'];
+const PERSON_COLOR = { Gauri: 'var(--p1)', Pravin: 'var(--p2)', Yamini: 'var(--p3)' };
+const COLS = { waiting: ['waiting'], ready: ['ready'], running: ['in_progress', 'pr_raised', 'blocked'], done: ['merged', 'done'] };
+const STATE_WORD = { merged: 'done', done: 'done', ready: 'can start', waiting: 'waiting', in_progress: 'in progress', pr_raised: 'in review', blocked: 'blocked', not_started: 'not started' };
+const STATUS = { merged: ['Done', 'var(--color-ok)'], done: ['Done', 'var(--color-ok)'], in_progress: ['Being built', 'var(--color-warn)'], pr_raised: ['In review', 'var(--color-warn)'], blocked: ['Blocked', 'var(--color-bad)'], ready: ['Can start now', 'var(--p1)'], waiting: ['Waiting', 'var(--color-fg-muted)'] };
 const AREAS = [
   ['foundation', 'Foundation: roles, sign-up, mailboxes'],
   ['backend', 'Email and AI features'],
@@ -164,184 +110,79 @@ const AREAS = [
   ['designs', 'Designs'],
   ['approvals', 'Google and Microsoft approvals'],
 ];
-const FILTERS = [
-  ['all', 'All', () => true],
-  ['active', 'Being worked on', (r) => ACTIVE.includes(r.state)],
-  ['ready', 'Can start now', (r) => r.state === 'ready'],
-  ['waiting', 'Waiting', (r) => r.state === 'waiting'],
-  ['done', 'Done', (r) => isDone(r)],
-];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+// The same rules as the Claude dashboard, so both pages show the same numbers.
+const isDone = (r) => r.state === 'merged' || r.state === 'done';
 const area = (id) => (id === '0' || /^A\d+$/.test(id) ? 'foundation' : /^B\d+$/.test(id) ? 'backend' : id.startsWith('UI-') ? 'screens' : /^D\d+$/.test(id) ? 'designs' : 'approvals');
-const isDone = (s) => s.state === 'merged' || s.state === 'done';
-const who = (login) => String(login || '').replace(/BizzFly$/i, '').replace(/^GauriP$/, 'Gauri');
-const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
-const time = (iso) => new Date(iso).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-const dayKey = (iso) => new Date(iso).toDateString();
-const dayLabel = (iso) => {
-  const d = new Date(iso), today = new Date(), y = new Date(Date.now() - 864e5);
-  if (d.toDateString() === today.toDateString()) return 'Today';
-  if (d.toDateString() === y.toDateString()) return 'Yesterday';
-  return d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' });
-};
+const when = (iso) => { if (!iso) return ''; const d = new Date(iso); return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()]; };
+const who = (login) => (login || '').replace(/BizzFly$/i, '').replace(/^GauriP$/, 'Gauri');
+const short = (owner) => owner.replace(/\s*\(.*?\)/g, '');
+const stepNo = (order) => (/^\d+$/.test(order) ? 'Step ' + order : order === 'A' ? 'Stage A' : 'Extra');
 const ago = (iso) => {
   const min = Math.round((Date.now() - new Date(iso)) / 60000);
-  return min < 2 ? 'just now' : min < 60 ? min + ' minutes ago' : min < 48 * 60 ? Math.round(min / 60) + ' hours ago' : new Date(iso).toLocaleDateString();
+  return min < 2 ? 'just now' : min < 60 ? min + ' min. ago' : min < 48 * 60 ? Math.round(min / 60) + ' h ago' : when(iso);
 };
-// Turns tracker shorthand ("PR #44 merged", "branch ui/08-signup") into plain words.
-const plain = (what) => String(what || '').replace(/\s*\(#\d+\)/g, '').replace(/PR #\d+ /g, '')
-  .replace(/^merged \(slice\)/, 'one part finished').replace(/^merged\b/, 'finished').replace(/ merged\b/, ' finished')
-  .replace(/^opened\b/, 'sent for review').replace(/^branch \S+/, 'work started').replace(/^set at setup$/, 'set when the plan was made');
 
-function board(steps) {
+function buildBoard(rawSteps) {
+  const steps = rawSteps.map((s) => ({
+    order: String(s.order ?? ''), id: String(s.id), title: s.title ?? '', owner: s.owner ?? '',
+    deps: s.deps ?? [], status: s.status ?? 'not_started', note: s.note ?? '', when: s.when ?? '',
+    updated_at: s.updated?.at ?? '', updated_by: s.updated?.by ?? '', updated_what: s.updated?.what ?? '',
+  }));
   const complete = new Set(steps.filter((s) => s.status === 'merged' || s.status === 'done').map((s) => s.id));
-  const title = Object.fromEntries(steps.map((s) => [s.id, s.title]));
   return steps.map((s) => {
-    const waiting = (s.deps || []).filter((d) => !complete.has(d));
-    return { ...s, state: s.status === 'not_started' ? (waiting.length ? 'waiting' : 'ready') : s.status, waiting_on: waiting.map((d) => ({ id: d, title: title[d] || d })) };
+    const waiting = s.deps.filter((d) => !complete.has(d));
+    return { ...s, state: s.status === 'not_started' ? (waiting.length ? 'waiting' : 'ready') : s.status };
   });
 }
 
-const Dot = ({ color, round }) => html`<span class="dot" style=${{ background: color, borderRadius: round ? '50%' : undefined }}></span>`;
-const Chip = ({ state }) => {
-  const s = STATES[state] || { label: state, color: 'var(--waiting)' };
-  return html`<span class="chip" title=${s.hint}><${Dot} color=${s.color} round />${s.label}</span>`;
-};
-const Name = ({ s }) => html`<span><span class="step">${s.title}</span><span class="code">${s.id}</span></span>`;
-const Bar = ({ value, total, label }) => html`<div class="bar" role="img" aria-label=${label} title=${label}><span style=${{ width: pct(value, total) + '%' }}></span></div>`;
+const Owner = ({ owner }) => html`<span>${owner.split(/(Gauri|Pravin|Yamini)/).filter(Boolean).map((part, i) =>
+  PEOPLE.includes(part) ? html`<span key=${i} class="bt-owner-name" style=${{ color: PERSON_COLOR[part] }}>${part}</span>` : part)}</span>`;
 
-function Hero({ rows, updated }) {
-  const n = (...st) => rows.filter((r) => st.includes(r.state)).length;
-  const parts = [
-    ['merged', n('merged', 'done')],
-    ['pr_raised', n('pr_raised')],
-    ['in_progress', n('in_progress')],
-    ['blocked', n('blocked')],
-  ].filter(([, v]) => v > 0);
-  const rest = rows.length - parts.reduce((a, [, v]) => a + v, 0);
-  const done = n('merged', 'done');
-  return html`<section class="panel hero" aria-label="Overall progress">
-    <div>
-      <div class="pct">${pct(done, rows.length)}%</div>
-      <p class="pct-sub"><b>${done}</b> of <b>${rows.length}</b> steps done</p>
-    </div>
-    <div>
-      <div class="seg" role="img" aria-label=${parts.map(([k, v]) => STATES[k].label + ' ' + v).join(', ') + ', not started ' + rest}>
-        ${parts.map(([k, v]) => html`<span key=${k} title=${STATES[k].label + ': ' + v + ' steps'} style=${{ width: (100 * v) / rows.length + '%', background: STATES[k].color }}></span>`)}
-      </div>
-      <div class="legend">
-        ${parts.map(([k, v]) => html`<span key=${k} class="key"><${Dot} color=${STATES[k].color} />${STATES[k].label} <b>${v}</b></span>`)}
-        <span class="key"><span class="dot" style=${{ background: 'var(--track)', border: '1px solid var(--line)' }}></span>Not started yet <b>${rest}</b></span>
-      </div>
-      ${updated ? html`<p class="latest">Latest: <b>${plain(updated.what)}</b>, by ${who(updated.by)}, ${ago(updated.at)}.</p>` : null}
-    </div>
-  </section>`;
+function Deps({ r, byId, bare }) {
+  const label = bare ? null : html`<b>Depends on: </b>`;
+  const wrap = (kids) => (bare ? html`<span>${kids}</span>` : html`<div class="bt-card-line">${label}${kids}</div>`);
+  const deps = r.deps;
+  if (!deps.length) return wrap(bare ? '—' : 'nothing');
+  const state = (d) => byId.get(d)?.state ?? 'not_started';
+  const done = (d) => ['merged', 'done'].includes(state(d));
+  if (deps.length > 6) {
+    const open = deps.filter((d) => !done(d));
+    return wrap(deps.length + ' steps (' + (deps.length - open.length) + ' done' + (open.length ? ', still open: ' + open.slice(0, 4).join(', ') + (open.length > 4 ? ' and ' + (open.length - 4) + ' more' : '') : '') + ')');
+  }
+  if (deps.every(done)) return wrap(deps.join(', ') + ' (done)');
+  return wrap(deps.map((d, i) => html`<${React.Fragment} key=${d}>${i ? ', ' : ''}<span class=${done(d) ? '' : 'bt-dep-open'} title=${byId.get(d)?.title || ''}>${d + ' (' + STATE_WORD[state(d)] + ')'}</span></${React.Fragment}>`));
 }
 
-function Tiles({ rows, onPick }) {
-  const tiles = [
-    ['done', 'Done', 'merged', rows.filter(isDone).length],
-    ['active', 'Being worked on', 'in_progress', rows.filter((r) => ACTIVE.includes(r.state)).length],
-    ['ready', 'Can start now', 'ready', rows.filter((r) => r.state === 'ready').length],
-    ['waiting', 'Waiting', 'waiting', rows.filter((r) => r.state === 'waiting').length],
-  ];
-  const hints = { done: STATES.merged.hint, active: 'Being built or checked right now', ready: STATES.ready.hint, waiting: STATES.waiting.hint };
-  return html`<div class="tiles">
-    ${tiles.map(([key, label, state, value]) => html`<button key=${key} class="panel tile" onClick=${() => onPick(key)} title="Show these steps">
-      <span class="label"><${Dot} color=${STATES[state].color} round />${label}</span>
-      <div class="value">${value}</div>
-      <div class="hint">${hints[key]}</div>
-    </button>`)}
+function Status({ r }) {
+  const [word, color] = STATUS[r.state] ?? [r.state, 'var(--color-fg-muted)'];
+  return html`<span class="bt-status" style=${{ color }}>${word}</span>`;
+}
+
+function Card({ r, col, byId }) {
+  return html`<div class="bt-card">
+    <div class="bt-card-title">${stepNo(r.order)} · <${Owner} owner=${r.owner} /> · ${r.id} - ${r.title}</div>
+    <${Deps} r=${r} byId=${byId} />
+    ${col === 'ready' && r.when ? html`<div class="bt-card-line">Plan: ${r.when}</div>` : null}
+    ${col === 'running' ? html`
+      <span class="bt-tag" style=${{ color: r.state === 'blocked' ? 'var(--color-bad)' : 'var(--color-warn)' }}>${r.state === 'pr_raised' ? 'Built, in review' : r.state === 'blocked' ? 'Blocked' : 'Being built'}</span>
+      ${r.note ? html`<div class="bt-card-line">${r.note}</div>` : null}` : null}
+    ${col === 'done' ? html`<div class="bt-card-line">Done ${when(r.updated_at)}${r.updated_by && r.updated_by !== 'tracker setup' ? ', by ' + who(r.updated_by) : ''}</div>` : null}
   </div>`;
 }
 
-function Person({ person, rows }) {
-  const mine = rows.filter((r) => r.owner.includes(person.name));
-  const done = mine.filter(isDone).length;
-  const now = mine.filter((r) => ACTIVE.includes(r.state));
-  const ready = mine.filter((r) => r.state === 'ready');
-  return html`<article class="panel person">
-    <div class="person-head">
-      <span class="avatar" style=${{ background: person.color }} aria-hidden="true">${person.name[0]}</span>
-      <div><h3>${person.name}</h3><p class="role">${person.role}</p></div>
-    </div>
-    <div class="mini"><${Bar} value=${done} total=${mine.length} label=${person.name + ': ' + done + ' of ' + mine.length + ' steps done'} /><span><b>${done}</b> of <b>${mine.length}</b> done</span></div>
-    <h4>Working on now</h4>
-    ${now.length
-      ? html`<ul class="items">${now.map((r) => html`<li key=${r.id}><${Chip} state=${r.state} /><${Name} s=${r} />${r.note ? html`<span class="note">${r.note}</span>` : null}</li>`)}</ul>`
-      : html`<p class="none">Nothing in progress right now.</p>`}
-    <h4>Up next</h4>
-    ${ready.length
-      ? html`<ul class="next">${ready.slice(0, 4).map((r) => html`<li key=${r.id}>${r.title}</li>`)}${ready.length > 4 ? html`<li class="muted">and ${ready.length - 4} more</li>` : null}</ul>`
-      : html`<p class="none">Their next steps are waiting for earlier ones.</p>`}
-  </article>`;
-}
-
-function Areas({ rows }) {
-  return html`<div class="panel areas">
-    ${AREAS.map(([key, label]) => {
-      const mine = rows.filter((r) => area(r.id) === key);
-      const d = mine.filter(isDone).length;
-      return html`<div class="area" key=${key}>
-        <span>${label}</span>
-        <${Bar} value=${d} total=${mine.length} label=${label + ': ' + d + ' of ' + mine.length + ' done'} />
-        <span class="area-n"><b>${d}</b> of <b>${mine.length}</b> · ${pct(d, mine.length)}%</span>
-      </div>`;
-    })}
-  </div>`;
-}
-
-function Activity({ rows }) {
-  const events = rows
-    .flatMap((r) => (r.history || []).map((h) => ({ ...h, step: r })))
-    .filter((h) => h.at && h.by !== 'tracker setup')
-    .sort((a, b) => b.at.localeCompare(a.at))
-    .slice(0, 12);
-  if (!events.length) return html`<p class="none">No changes recorded yet.</p>`;
-  const out = [];
-  let last = '';
-  events.forEach((e, i) => {
-    if (dayKey(e.at) !== last) { last = dayKey(e.at); out.push(html`<div class="day" key=${'d' + i}>${dayLabel(e.at)}</div>`); }
-    out.push(html`<div class="event" key=${i}>
-      <time dateTime=${e.at}>${time(e.at)}</time>
-      <div><${Chip} state=${e.status} /><${Name} s=${e.step} /><span class="note">${plain(e.what)}${e.by ? ' · ' + who(e.by) : ''}</span></div>
-    </div>`);
-  });
-  return html`<div class="panel activity">${out}</div>`;
-}
-
-function Steps({ rows, filter, setFilter }) {
-  const [q, setQ] = useState('');
-  const test = FILTERS.find(([k]) => k === filter)[2];
-  const needle = q.trim().toLowerCase();
-  const shown = rows.filter(test).filter((r) => !needle || (r.title + ' ' + r.id + ' ' + r.owner).toLowerCase().includes(needle));
-  return html`<div>
-    <div class="tools">
-      <div role="group" aria-label="Show steps" style=${{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-        ${FILTERS.map(([k, label, t]) => html`<button key=${k} aria-pressed=${filter === k} onClick=${() => setFilter(k)}>${label} · ${rows.filter(t).length}</button>`)}
-      </div>
-      <input type="search" placeholder="Search steps or people" aria-label="Search steps or people" value=${q} onInput=${(e) => setQ(e.target.value)} />
-    </div>
-    <div class="panel table"><table>
-      <thead><tr><th>Status</th><th>Step</th><th>Who</th><th>Waiting for</th></tr></thead>
-      <tbody>
-        ${shown.length
-          ? shown.map((r) => html`<tr key=${r.id}>
-              <td><${Chip} state=${r.state} /></td>
-              <td><${Name} s=${r} /></td>
-              <td>${r.owner}</td>
-              <td class="muted">${r.state === 'waiting' ? r.waiting_on.map((w) => w.title).join(', ') : '—'}</td>
-            </tr>`)
-          : html`<tr><td colspan="4" class="none">No steps match.</td></tr>`}
-      </tbody>
-    </table></div>
-  </div>`;
-}
+const COLUMNS = [
+  ['waiting', '⏳ Waiting', 'Cannot start yet: another step must finish first.', 'Nothing waiting.'],
+  ['ready', '🟢 Can start now', 'Everything these need is done. Not started yet.', 'Nothing can start until earlier steps finish.'],
+  ['running', '🔄 Running', 'Being built now, or built and waiting for review.', 'Nothing running right now.'],
+  ['done', '✅ Done', 'Finished and part of the product.', 'Nothing finished yet.'],
+];
 
 function App() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
-  const [filter, setFilter] = useState('all');
+  const [person, setPerson] = useState('');
   const [, tick] = useState(0);
 
   useEffect(() => {
@@ -351,7 +192,7 @@ function App() {
         const res = await fetch('steps.json?t=' + Date.now(), { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const json = await res.json();
-        if (!Array.isArray(json.steps)) throw new Error('unexpected data');
+        if (!Array.isArray(json.steps)) throw new Error('The tracker file has no list of steps.');
         if (alive) { setData(json); setError(''); }
       } catch (e) {
         if (alive) setError(e.message);
@@ -362,72 +203,104 @@ function App() {
     return () => { alive = false; clearInterval(id); };
   }, []);
 
-  const rows = useMemo(() => (data ? board(data.steps) : []), [data]);
+  const board = useMemo(() => (data ? buildBoard(data.steps) : []), [data]);
+  const byId = useMemo(() => new Map(board.map((r) => [r.id, r])), [board]);
 
   if (!data) {
-    return html`<main><div><h1>InBoxta build progress</h1>
-      ${error ? html`<p class="error" style=${{ marginTop: '8px' }}>Could not load the plan (${error}). Try reloading the page.</p>` : html`<p class="muted" style=${{ marginTop: '8px' }}>Loading the plan…</p>`}
-    </div></main>`;
+    return html`<div class="bt"><div><h1>InBoxta build progress</h1>
+      ${error ? html`<p class="bt-error">Could not load the plan (${error}). Try reloading the page.</p>` : html`<p class="bt-muted">Loading the plan…</p>`}
+    </div></div>`;
   }
 
-  const blocked = rows.filter((r) => r.state === 'blocked');
-  const updated = data.updated && data.updated.at ? data.updated : null;
-  const pick = (key) => {
-    setFilter(key);
-    const box = document.getElementById('steps');
-    box.open = true;
-    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
+  const n = (...states) => board.filter((s) => states.includes(s.state)).length;
+  const counts = { total: board.length, done: n('merged', 'done'), active: n('in_progress', 'pr_raised', 'blocked'), ready: n('ready'), waiting: n('waiting'), left: n('ready', 'waiting') };
+  const people = PEOPLE.map((p) => { const mine = board.filter((s) => s.owner.includes(p)); return { person: p, total: mine.length, done: mine.filter(isDone).length }; });
+  const last = board.filter((x) => x.updated_at && x.updated_by !== 'tracker setup').sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0];
+  const blocked = board.filter((r) => r.state === 'blocked');
+  const mine = (r) => !person || r.owner.includes(person);
+  const rows = board.filter(mine);
+  const inCol = (col) => board.filter((r) => COLS[col].includes(r.state) && mine(r));
+  const fileAt = data.updated?.at;
 
-  return html`<main>
-    <header class="top">
-      <div>
+  return html`<div class="bt">
+    <header class="bt-top" id="summary">
+      <div class="bt-head">
         <h1>InBoxta build progress</h1>
-        <p class="intro">What the team is building, who is on it, and what comes next. This page updates by itself.</p>
+        <span class="bt-fresh">${error ? html`<span class="bt-error">Could not refresh (${error}); showing earlier data</span>` : fileAt ? 'Updated ' + ago(fileAt) + ' · checks every minute' : ''}</span>
       </div>
-      <span class=${'live' + (error ? ' stale' : '')} title="The page checks for new data every minute">
-        <i></i>${error ? 'Could not refresh; showing earlier data' : updated ? 'Updated ' + ago(updated.at) : 'Live'}
-      </span>
+      <div class="bt-tiles">
+        <div class="bt-tile t-done"><span class="bt-tile-label">✅ Done</span><b class="bt-tile-n">${counts.done}</b><span class="bt-tile-sub">of ${counts.total} steps</span></div>
+        <div class="bt-tile t-running"><span class="bt-tile-label">🔄 Running</span><b class="bt-tile-n">${counts.active}</b><span class="bt-tile-sub">being built or in review</span></div>
+        <div class="bt-tile t-left"><span class="bt-tile-label">⏳ Left</span><b class="bt-tile-n">${counts.left}</b><span class="bt-tile-sub">${counts.ready} can start now · ${counts.waiting} waiting</span></div>
+      </div>
+      <div class="bt-bar" role="img" aria-label="Share of all steps that are done"><div style=${{ width: (counts.total ? (100 * counts.done) / counts.total : 0).toFixed(1) + '%' }}></div></div>
+      <p class="bt-muted">Latest change: ${last ? last.title + ': ' + last.updated_what + ', by ' + who(last.updated_by) + ' on ' + when(last.updated_at) : '—'}</p>
     </header>
 
-    <${Hero} rows=${rows} updated=${updated} />
-    <${Tiles} rows=${rows} onPick=${pick} />
+    ${blocked.length ? html`<div class="bt-alert"><b>Blocked:</b> ${blocked.map((r) => r.title + ' (' + short(r.owner) + ')' + (r.note ? ': ' + r.note : '')).join('; ')}</div>` : null}
 
-    ${blocked.length
-      ? html`<div class="alert"><b>Blocked: </b>${blocked.map((r) => r.title + ' (' + r.owner + ')' + (r.note ? ': ' + r.note : '')).join('; ')}</div>`
-      : null}
-
-    <section>
-      <div class="section-head"><h2>Who is doing what</h2><p>Each person's share of the plan</p></div>
-      <div class="people">${PEOPLE.map((p) => html`<${Person} key=${p.name} person=${p} rows=${rows} />`)}</div>
+    <section id="list">
+      <h2>The full sequence at a glance</h2>
+      <p class="bt-arrow">Every step in plan order: who builds it, what must finish first, and where it stands now.</p>
+      <div class="bt-filter" role="group" aria-label="Show the steps of">
+        <span class="bt-filter-label">Show</span>
+        <button type="button" class="bt-fbtn" aria-pressed=${person === ''} onClick=${() => setPerson('')}>Everyone</button>
+        ${people.map((p) => html`<button key=${p.person} type="button" class="bt-fbtn" aria-pressed=${person === p.person} onClick=${() => setPerson(p.person)}>${p.person} <small>${p.done}/${p.total} done</small></button>`)}
+      </div>
+      <div class="bt-table-wrap">
+        <table class="bt-table">
+          <thead><tr><th>#</th><th>Who</th><th>Step</th><th>Depends on</th><th>When / parallel</th><th>Status</th></tr></thead>
+          <tbody>
+            ${rows.length ? rows.map((r) => html`<tr key=${r.id}>
+              <td class="c-no">${r.order || '—'}</td>
+              <td class="c-who"><${Owner} owner=${r.owner} /></td>
+              <td class="c-step"><b>${r.id}</b> - ${r.title}</td>
+              <td class="c-deps"><${Deps} r=${r} byId=${byId} bare /></td>
+              <td class="c-when">${r.when || '—'}</td>
+              <td class="c-status"><${Status} r=${r} /></td>
+            </tr>`) : html`<tr><td class="bt-empty" colSpan="6">No steps for this person.</td></tr>`}
+          </tbody>
+        </table>
+      </div>
     </section>
 
-    <section>
-      <div class="section-head"><h2>Progress by area</h2><p>Steps finished in each part of the product</p></div>
-      <${Areas} rows=${rows} />
+    <section id="board">
+      <h2>The plan as a board</h2>
+      <p class="bt-arrow">The same steps grouped by state. They move from left to right: waiting → can start → running → done.</p>
+      <div class="bt-board">
+        ${COLUMNS.map(([col, title, hint, empty]) => {
+          const items = inCol(col);
+          return html`<div key=${col} class=${'bt-col c-' + col} id=${'col-' + col}>
+            <div class="bt-col-head"><span class="bt-col-title">${title}</span><span class="bt-col-count">${items.length}</span></div>
+            <p class="bt-col-hint">${hint}</p>
+            <div class="bt-cards">${items.length ? items.map((r) => html`<${Card} key=${r.id} r=${r} col=${col} byId=${byId} />`) : html`<div class="bt-empty">${empty}</div>`}</div>
+          </div>`;
+        })}
+      </div>
     </section>
 
-    <section>
-      <div class="section-head"><h2>Recent changes</h2><p>The latest 12 updates</p></div>
-      <${Activity} rows=${rows} />
+    <section id="areas">
+      <h2>Progress by area</h2>
+      <div class="bt-areas">
+        ${AREAS.map(([key, label]) => {
+          const g = board.filter((s) => area(s.id) === key);
+          const d = g.filter(isDone).length;
+          return html`<div class="bt-area" key=${key}>
+            <span>${label}</span>
+            <div class="bt-bar" role="img" aria-label=${label + ' progress'}><div style=${{ width: (g.length ? (100 * d) / g.length : 0).toFixed(1) + '%' }}></div></div>
+            <span class="bt-area-n"><b>${d}</b> of <b>${g.length}</b></span>
+          </div>`;
+        })}
+      </div>
     </section>
 
-    <details id="steps">
-      <summary>All ${rows.length} steps</summary>
-      <${Steps} rows=${rows} filter=${filter} setFilter=${setFilter} />
+    <details id="how" class="bt-how">
+      <summary>How this page works</summary>
+      <p>The plan has ${board.length} steps. Each one moves by itself when work happens in the code: starting work on a step puts it in Running, sending it for review keeps it there as In review, and accepting it into the product moves it to Done.</p>
+      <p>A step waits until the steps it needs are done; then it moves to Can start now. Large steps built in several parts stay in Running until their owner marks them done. Design work, which happens outside the code, is marked by its owner.</p>
+      <p>This page reads the same tracker file as the team's Claude dashboard and checks for new data every minute.</p>
     </details>
-
-    <details class="how">
-      <summary>What the statuses mean</summary>
-      <dl>
-        ${['merged', 'pr_raised', 'in_progress', 'blocked', 'ready', 'waiting'].map((k) => html`<${React.Fragment} key=${k}>
-          <dt><${Chip} state=${k} /></dt><dd>${STATES[k].hint}</dd>
-        </${React.Fragment}>`)}
-      </dl>
-      <p>Steps move by themselves as work happens in the code: starting work marks a step In progress, sending it for checking marks it In review, and accepting it into the product marks it Done. Large steps built in several parts stay In progress until all parts are done. Design work happens outside the code, so its owner marks it.</p>
-      <p>The page checks for new data every minute; a change usually shows here within a few minutes.</p>
-    </details>
-  </main>`;
+  </div>`;
 }
 
 createRoot(document.getElementById('root')).render(html`<${App} />`);
