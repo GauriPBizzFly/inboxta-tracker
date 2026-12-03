@@ -1,8 +1,8 @@
 {
   "updated": {
-    "at": "2026-12-03T12:53:45.377Z",
+    "at": "2026-12-03T13:02:38.638Z",
     "by": "GauriPBizzFly",
-    "what": "B2 slice merged (#46)"
+    "what": "UI-10 merged (#45)"
   },
   "steps": [
     {
@@ -748,7 +748,7 @@
         "A3"
       ],
       "when": "",
-      "status": "pr_raised",
+      "status": "merged",
       "note": "",
       "prs": [
         {
@@ -756,13 +756,15 @@
           "title": "feat(ui-10): first-admin invitation accept page",
           "url": "https://github.com/rahul1xl/MailAgent/pull/45",
           "author": "PravinBizzFly",
-          "state": "open"
+          "state": "merged",
+          "merged_by": "GauriPBizzFly",
+          "merged_at": "2026-12-03T13:02:26Z"
         }
       ],
       "updated": {
-        "at": "2026-12-03T12:41:52.700Z",
-        "by": "PravinBizzFly",
-        "what": "PR #45 opened"
+        "at": "2026-12-03T13:02:38.638Z",
+        "by": "GauriPBizzFly",
+        "what": "PR #45 merged"
       },
       "history": [
         {
@@ -776,6 +778,12 @@
           "at": "2026-12-03T12:41:52.700Z",
           "by": "PravinBizzFly",
           "what": "PR #45 opened"
+        },
+        {
+          "status": "merged",
+          "at": "2026-12-03T13:02:38.638Z",
+          "by": "GauriPBizzFly",
+          "what": "PR #45 merged"
         }
       ]
     },
