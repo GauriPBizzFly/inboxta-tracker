@@ -7,70 +7,129 @@
 <title>InBoxta build progress</title>
 <style>
   :root {
-    --bg: #faf9f5; --panel: #ffffff; --fg: #1f1e1d; --muted: #6b6a66; --line: #e6e3da;
-    --ok: #2f7d4f; --bad: #b3261e; --progress: #2563eb; --review: #7c3aed; --ready: #0e7490;
-    --radius: 10px;
+    --bg: #f6f5f1; --panel: #ffffff; --fg: #1f1e1d; --muted: #66645f; --line: #e4e1d8; --track: #ebe8e0;
+    --done: #2f7d4f; --review: #d36b00; --progress: #2563eb; --ready: #0e7490; --waiting: #8a877f; --bad: #b3261e;
+    --radius: 12px;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #1d1c1a; --panel: #262523; --fg: #eeece6; --muted: #a29f96; --line: #3a3935;
-      --ok: #5fbf85; --bad: #f2867f; --progress: #7aa2ff; --review: #b794f6; --ready: #4fc3d9; }
+    :root { --bg: #1b1a18; --panel: #262523; --fg: #eeece6; --muted: #a29f96; --line: #3a3935; --track: #34332f;
+      --done: #4aa86f; --review: #d4761a; --progress: #5b8def; --ready: #3fb0c6; --waiting: #8f8c84; --bad: #f2867f; }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--fg); line-height: 1.45; }
-  main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 48px; display: flex; flex-direction: column; gap: 32px; }
-  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 32px; margin: 0 0 8px; }
-  h2 { font-size: 20px; font-weight: 600; margin: 0 0 14px; }
-  h3 { font-size: 18px; font-weight: 600; margin: 0; }
-  h4 { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 16px 0 6px; }
-  .big { margin: 0; font-size: 19px; }
-  .big b { font-variant-numeric: tabular-nums; }
-  .muted { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
-  .bar { height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; }
-  .bar > div { height: 100%; background: var(--ok); transition: width .4s ease; }
-  header .bar { margin-top: 14px; max-width: 640px; }
+  body { margin: 0; background: var(--bg); color: var(--fg); line-height: 1.5; }
+  main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 56px; display: flex; flex-direction: column; gap: 36px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 34px; margin: 0; }
+  h2 { font-size: 20px; font-weight: 600; margin: 0; }
+  h3 { font-size: 17px; font-weight: 600; margin: 0; }
+  h4 { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 18px 0 8px; }
+  p { margin: 0; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+  .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .section-head p { color: var(--muted); font-size: 14px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+
+  /* Header */
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .intro { color: var(--muted); margin-top: 6px; max-width: 620px; }
+  .live { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; white-space: nowrap; }
+  .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--done); }
+  .live.stale i { background: var(--waiting); }
+
+  /* Hero */
+  .hero { padding: 24px; display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; }
+  .pct { font-size: 56px; font-weight: 650; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  .pct-sub { color: var(--muted); margin-top: 6px; }
+  .seg { display: flex; gap: 2px; height: 12px; border-radius: 6px; overflow: hidden; background: var(--track); }
+  .seg > span { height: 100%; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+  .legend b { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .key { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
+  .latest { margin-top: 14px; font-size: 14px; }
+
+  /* Stat tiles */
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .tile { text-align: left; font: inherit; color: inherit; padding: 16px 18px; cursor: pointer; transition: border-color .15s, transform .15s; }
+  .tile:hover, .tile:focus-visible { border-color: var(--fg); outline: none; }
+  .tile .label { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+  .tile .value { font-size: 30px; font-weight: 650; font-variant-numeric: tabular-nums; margin: 4px 0 2px; }
+  .tile .hint { font-size: 13px; color: var(--muted); }
+
   .alert { border: 1px solid var(--bad); color: var(--bad); border-radius: var(--radius); padding: 12px 16px; }
-  .people { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
-  .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .role { color: var(--muted); font-size: 13px; margin: 2px 0 0; }
-  .score { color: var(--muted); font-size: 13px; white-space: nowrap; }
-  .score b { color: var(--fg); }
-  ul.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-  .step { font-weight: 600; }
-  .code { color: var(--muted); font-size: 12px; margin-left: 5px; }
-  .note { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
-  .next { margin: 0; }
-  .none { color: var(--muted); }
-  .chip { display: inline-block; padding: 0 8px; margin-right: 6px; border-radius: 999px; font-size: 12px; white-space: nowrap; border: 1px solid currentColor; vertical-align: 1px; }
-  .s-merged, .s-done { color: var(--ok); } .s-blocked { color: var(--bad); } .s-waiting, .s-not_started { color: var(--muted); }
-  .s-in_progress { color: var(--progress); } .s-pr_raised { color: var(--review); } .s-ready { color: var(--ready); }
-  .areas { display: flex; flex-direction: column; gap: 12px; max-width: 760px; }
-  .area { display: grid; grid-template-columns: minmax(160px, 2fr) 3fr auto; align-items: center; gap: 14px; }
-  .area-n { color: var(--muted); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  /* People */
+  .people { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+  .person { padding: 20px; }
+  .person-head { display: flex; align-items: center; gap: 12px; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 650; color: #fff; flex: none; }
+  .role { color: var(--muted); font-size: 13px; }
+  .mini { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 13px; color: var(--muted); }
+  .mini .bar { flex: 1; }
+  .mini b { color: var(--fg); }
+  ul.items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  ul.next { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+  .note { display: block; color: var(--muted); font-size: 13px; margin-top: 3px; }
+  .none { color: var(--muted); font-size: 14px; }
+
+  /* Bars */
+  .bar { height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: var(--done); border-radius: 4px; transition: width .4s ease; }
+
+  /* Areas */
+  .areas { padding: 8px 20px; }
+  .area { display: grid; grid-template-columns: minmax(180px, 2fr) 3fr 110px; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .area:last-child { border-bottom: 0; }
+  .area-n { font-size: 13px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
   .area-n b { color: var(--fg); }
-  .activity { list-style: none; margin: 0; padding: 0; max-width: 760px; }
-  .activity li { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
-  .activity time { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
-  @media (max-width: 520px) {
-    .area { grid-template-columns: 1fr auto; } .area .bar { grid-column: 1 / -1; grid-row: 2; } h1 { font-size: 26px; }
-    .activity li { grid-template-columns: 1fr; gap: 0; }
-  }
-  .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-  .filters button { font: inherit; font-size: 13px; padding: 3px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
-  .filters button[aria-pressed="true"] { border-color: var(--fg); font-weight: 600; }
-  details > summary { cursor: pointer; font-size: 20px; font-weight: 600; }
-  details[open] > summary { margin-bottom: 14px; }
-  .scroll { overflow-x: auto; }
+
+  /* Status chip: colour dot + label, text stays in the text ink */
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 1px 9px 1px 7px; border-radius: 999px; font-size: 12px; white-space: nowrap; border: 1px solid var(--line); background: var(--bg); color: var(--fg); vertical-align: 1px; margin-right: 8px; }
+  .chip .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .step { font-weight: 600; }
+  .code { color: var(--muted); font-size: 12px; margin-left: 6px; font-weight: 400; }
+
+  /* Activity */
+  .activity { padding: 4px 20px; }
+  .day { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; padding: 14px 0 4px; }
+  .event { display: grid; grid-template-columns: 70px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .event:last-child { border-bottom: 0; }
+  .event time { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; padding-top: 1px; }
+
+  /* Steps table */
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .tools button { font: inherit; font-size: 13px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
+  .tools button[aria-pressed="true"] { border-color: var(--fg); background: var(--fg); color: var(--panel); }
+  .tools input { font: inherit; font-size: 14px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); min-width: 220px; margin-left: auto; }
+  .table { overflow-x: auto; }
+  td:nth-child(2) { min-width: 260px; width: 38%; } td:nth-child(4) { width: 34%; }
   table { width: 100%; border-collapse: collapse; }
-  th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
-  td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  .how p { color: var(--muted); max-width: 760px; margin: 0 0 8px; }
+  th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); text-transform: uppercase; letter-spacing: .05em; }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 14px; }
+  tr:last-child td { border-bottom: 0; }
+
+  details > summary { cursor: pointer; font-size: 18px; font-weight: 600; }
+  details[open] > summary { margin-bottom: 12px; }
+  .how dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0 0 14px; font-size: 14px; }
+  .how dd { margin: 0; color: var(--muted); }
+  .how p { color: var(--muted); font-size: 14px; max-width: 760px; margin-bottom: 8px; }
   .error { color: var(--bad); }
+
+  @media (max-width: 760px) {
+    .tiles { grid-template-columns: repeat(2, 1fr); }
+    .hero { grid-template-columns: 1fr; gap: 18px; }
+  }
+  @media (max-width: 520px) {
+    h1 { font-size: 27px; } .pct { font-size: 46px; }
+    .area { grid-template-columns: 1fr auto; } .area .bar { grid-column: 1 / -1; grid-row: 2; }
+    .event { grid-template-columns: 1fr; gap: 2px; }
+    .tools input { margin-left: 0; width: 100%; }
+  }
 </style>
 </head>
 <body>
-<div id="root"><main><header><h1>InBoxta build progress</h1><p class="big">Loading the plan…</p></header></main></div>
+<div id="root"><main><h1>InBoxta build progress</h1><p class="muted">Loading the plan…</p></main></div>
 <noscript><p style="padding:20px">This page needs JavaScript.</p></noscript>
 
 <script type="module">
@@ -81,12 +140,22 @@ import htm from 'https://esm.sh/htm@3.1.1';
 const html = htm.bind(React.createElement);
 const REFRESH_MS = 60 * 1000;
 
-const LABEL = { ready: 'Can start now', waiting: 'Waiting', in_progress: 'In progress', pr_raised: 'In review', blocked: 'Blocked', merged: 'Done', done: 'Done', not_started: 'Not started' };
+// What each status means, in plain words. Colours come from CSS variables (validated for colour-blind readers).
+const STATES = {
+  merged:      { label: 'Done',          color: 'var(--done)',     hint: 'Finished and part of the product' },
+  done:        { label: 'Done',          color: 'var(--done)',     hint: 'Finished and part of the product' },
+  pr_raised:   { label: 'In review',     color: 'var(--review)',   hint: 'Built; a teammate is checking it' },
+  in_progress: { label: 'In progress',   color: 'var(--progress)', hint: 'Someone is building it now' },
+  blocked:     { label: 'Blocked',       color: 'var(--bad)',      hint: 'Stuck; needs a decision or help' },
+  ready:       { label: 'Can start now', color: 'var(--ready)',    hint: 'Nothing in the way; free to pick up' },
+  waiting:     { label: 'Waiting',       color: 'var(--waiting)',  hint: 'Needs earlier steps finished first' },
+  not_started: { label: 'Not started',   color: 'var(--waiting)',  hint: '' },
+};
 const ACTIVE = ['in_progress', 'pr_raised', 'blocked'];
 const PEOPLE = [
-  { name: 'Gauri', role: 'Email and AI features, Google verification' },
-  { name: 'Pravin', role: 'Screens and design' },
-  { name: 'Yamini', role: 'Screens' },
+  { name: 'Gauri', role: 'Email and AI features, Google verification', color: '#2563eb' },
+  { name: 'Pravin', role: 'Screens and design', color: '#d36b00' },
+  { name: 'Yamini', role: 'Screens', color: '#2f7d4f' },
 ];
 const AREAS = [
   ['foundation', 'Foundation: roles, sign-up, mailboxes'],
@@ -106,50 +175,120 @@ const FILTERS = [
 const area = (id) => (id === '0' || /^A\d+$/.test(id) ? 'foundation' : /^B\d+$/.test(id) ? 'backend' : id.startsWith('UI-') ? 'screens' : /^D\d+$/.test(id) ? 'designs' : 'approvals');
 const isDone = (s) => s.state === 'merged' || s.state === 'done';
 const who = (login) => String(login || '').replace(/BizzFly$/i, '').replace(/^GauriP$/, 'Gauri');
-const day = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
-const stamp = (iso) => new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
+const time = (iso) => new Date(iso).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+const dayKey = (iso) => new Date(iso).toDateString();
+const dayLabel = (iso) => {
+  const d = new Date(iso), today = new Date(), y = new Date(Date.now() - 864e5);
+  if (d.toDateString() === today.toDateString()) return 'Today';
+  if (d.toDateString() === y.toDateString()) return 'Yesterday';
+  return d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' });
+};
 const ago = (iso) => {
   const min = Math.round((Date.now() - new Date(iso)) / 60000);
-  return min < 2 ? 'just now' : min < 60 ? min + ' minutes ago' : min < 48 * 60 ? Math.round(min / 60) + ' hours ago' : day(iso);
+  return min < 2 ? 'just now' : min < 60 ? min + ' minutes ago' : min < 48 * 60 ? Math.round(min / 60) + ' hours ago' : new Date(iso).toLocaleDateString();
 };
-// Turns "PR #44 merged" style notes into plain words for readers outside the team.
-const plain = (what) => String(what || '').replace(/\s*\(#\d+\)/g, '').replace(/PR #\d+ /g, '').replace(/^merged \(slice\)/, 'one part accepted into the product').replace(/^merged\b/, 'accepted into the product').replace(/ merged\b/, ' accepted into the product')
-  .replace(/^opened\b/, 'sent for review').replace(/^branch \S+/, 'work started');
+// Turns tracker shorthand ("PR #44 merged", "branch ui/08-signup") into plain words.
+const plain = (what) => String(what || '').replace(/\s*\(#\d+\)/g, '').replace(/PR #\d+ /g, '')
+  .replace(/^merged \(slice\)/, 'one part finished').replace(/^merged\b/, 'finished').replace(/ merged\b/, ' finished')
+  .replace(/^opened\b/, 'sent for review').replace(/^branch \S+/, 'work started').replace(/^set at setup$/, 'set when the plan was made');
 
 function board(steps) {
   const complete = new Set(steps.filter((s) => s.status === 'merged' || s.status === 'done').map((s) => s.id));
+  const title = Object.fromEntries(steps.map((s) => [s.id, s.title]));
   return steps.map((s) => {
     const waiting = (s.deps || []).filter((d) => !complete.has(d));
-    return { ...s, state: s.status === 'not_started' ? (waiting.length ? 'waiting' : 'ready') : s.status, waiting_on: waiting.join(', ') };
+    return { ...s, state: s.status === 'not_started' ? (waiting.length ? 'waiting' : 'ready') : s.status, waiting_on: waiting.map((d) => ({ id: d, title: title[d] || d })) };
   });
 }
 
-const Chip = ({ state }) => html`<span class=${'chip s-' + state}>${LABEL[state] || state}</span>`;
+const Dot = ({ color, round }) => html`<span class="dot" style=${{ background: color, borderRadius: round ? '50%' : undefined }}></span>`;
+const Chip = ({ state }) => {
+  const s = STATES[state] || { label: state, color: 'var(--waiting)' };
+  return html`<span class="chip" title=${s.hint}><${Dot} color=${s.color} round />${s.label}</span>`;
+};
 const Name = ({ s }) => html`<span><span class="step">${s.title}</span><span class="code">${s.id}</span></span>`;
-const Bar = ({ pct, label }) => html`<div class="bar" role="img" aria-label=${label}><div style=${{ width: pct.toFixed(1) + '%' }}></div></div>`;
+const Bar = ({ value, total, label }) => html`<div class="bar" role="img" aria-label=${label} title=${label}><span style=${{ width: pct(value, total) + '%' }}></span></div>`;
+
+function Hero({ rows, updated }) {
+  const n = (...st) => rows.filter((r) => st.includes(r.state)).length;
+  const parts = [
+    ['merged', n('merged', 'done')],
+    ['pr_raised', n('pr_raised')],
+    ['in_progress', n('in_progress')],
+    ['blocked', n('blocked')],
+  ].filter(([, v]) => v > 0);
+  const rest = rows.length - parts.reduce((a, [, v]) => a + v, 0);
+  const done = n('merged', 'done');
+  return html`<section class="panel hero" aria-label="Overall progress">
+    <div>
+      <div class="pct">${pct(done, rows.length)}%</div>
+      <p class="pct-sub"><b>${done}</b> of <b>${rows.length}</b> steps done</p>
+    </div>
+    <div>
+      <div class="seg" role="img" aria-label=${parts.map(([k, v]) => STATES[k].label + ' ' + v).join(', ') + ', not started ' + rest}>
+        ${parts.map(([k, v]) => html`<span key=${k} title=${STATES[k].label + ': ' + v + ' steps'} style=${{ width: (100 * v) / rows.length + '%', background: STATES[k].color }}></span>`)}
+      </div>
+      <div class="legend">
+        ${parts.map(([k, v]) => html`<span key=${k} class="key"><${Dot} color=${STATES[k].color} />${STATES[k].label} <b>${v}</b></span>`)}
+        <span class="key"><span class="dot" style=${{ background: 'var(--track)', border: '1px solid var(--line)' }}></span>Not started yet <b>${rest}</b></span>
+      </div>
+      ${updated ? html`<p class="latest">Latest: <b>${plain(updated.what)}</b>, by ${who(updated.by)}, ${ago(updated.at)}.</p>` : null}
+    </div>
+  </section>`;
+}
+
+function Tiles({ rows, onPick }) {
+  const tiles = [
+    ['done', 'Done', 'merged', rows.filter(isDone).length],
+    ['active', 'Being worked on', 'in_progress', rows.filter((r) => ACTIVE.includes(r.state)).length],
+    ['ready', 'Can start now', 'ready', rows.filter((r) => r.state === 'ready').length],
+    ['waiting', 'Waiting', 'waiting', rows.filter((r) => r.state === 'waiting').length],
+  ];
+  const hints = { done: STATES.merged.hint, active: 'Being built or checked right now', ready: STATES.ready.hint, waiting: STATES.waiting.hint };
+  return html`<div class="tiles">
+    ${tiles.map(([key, label, state, value]) => html`<button key=${key} class="panel tile" onClick=${() => onPick(key)} title="Show these steps">
+      <span class="label"><${Dot} color=${STATES[state].color} round />${label}</span>
+      <div class="value">${value}</div>
+      <div class="hint">${hints[key]}</div>
+    </button>`)}
+  </div>`;
+}
 
 function Person({ person, rows }) {
   const mine = rows.filter((r) => r.owner.includes(person.name));
+  const done = mine.filter(isDone).length;
   const now = mine.filter((r) => ACTIVE.includes(r.state));
   const ready = mine.filter((r) => r.state === 'ready');
-  return html`<article class="card">
-    <div class="card-head">
+  return html`<article class="panel person">
+    <div class="person-head">
+      <span class="avatar" style=${{ background: person.color }} aria-hidden="true">${person.name[0]}</span>
       <div><h3>${person.name}</h3><p class="role">${person.role}</p></div>
-      <span class="score"><b>${mine.filter(isDone).length}</b> of <b>${mine.length}</b> done</span>
     </div>
+    <div class="mini"><${Bar} value=${done} total=${mine.length} label=${person.name + ': ' + done + ' of ' + mine.length + ' steps done'} /><span><b>${done}</b> of <b>${mine.length}</b> done</span></div>
     <h4>Working on now</h4>
-    <ul class="list">
-      ${now.length
-        ? now.map((r) => html`<li key=${r.id}><${Chip} state=${r.state} /><${Name} s=${r} />${r.note ? html`<span class="note">${r.note}</span>` : null}</li>`)
-        : html`<li class="none">Nothing in progress right now.</li>`}
-    </ul>
-    <h4>Can start next</h4>
-    <p class="next">
-      ${ready.length
-        ? ready.slice(0, 4).map((r) => r.title).join(' · ') + (ready.length > 4 ? ' · and ' + (ready.length - 4) + ' more' : '')
-        : html`<span class="none">Nothing yet: their next steps wait for earlier ones.</span>`}
-    </p>
+    ${now.length
+      ? html`<ul class="items">${now.map((r) => html`<li key=${r.id}><${Chip} state=${r.state} /><${Name} s=${r} />${r.note ? html`<span class="note">${r.note}</span>` : null}</li>`)}</ul>`
+      : html`<p class="none">Nothing in progress right now.</p>`}
+    <h4>Up next</h4>
+    ${ready.length
+      ? html`<ul class="next">${ready.slice(0, 4).map((r) => html`<li key=${r.id}>${r.title}</li>`)}${ready.length > 4 ? html`<li class="muted">and ${ready.length - 4} more</li>` : null}</ul>`
+      : html`<p class="none">Their next steps are waiting for earlier ones.</p>`}
   </article>`;
+}
+
+function Areas({ rows }) {
+  return html`<div class="panel areas">
+    ${AREAS.map(([key, label]) => {
+      const mine = rows.filter((r) => area(r.id) === key);
+      const d = mine.filter(isDone).length;
+      return html`<div class="area" key=${key}>
+        <span>${label}</span>
+        <${Bar} value=${d} total=${mine.length} label=${label + ': ' + d + ' of ' + mine.length + ' done'} />
+        <span class="area-n"><b>${d}</b> of <b>${mine.length}</b> · ${pct(d, mine.length)}%</span>
+      </div>`;
+    })}
+  </div>`;
 }
 
 function Activity({ rows }) {
@@ -157,34 +296,43 @@ function Activity({ rows }) {
     .flatMap((r) => (r.history || []).map((h) => ({ ...h, step: r })))
     .filter((h) => h.at && h.by !== 'tracker setup')
     .sort((a, b) => b.at.localeCompare(a.at))
-    .slice(0, 10);
+    .slice(0, 12);
   if (!events.length) return html`<p class="none">No changes recorded yet.</p>`;
-  return html`<ul class="activity">
-    ${events.map((e, i) => html`<li key=${i}>
-      <time dateTime=${e.at}>${stamp(e.at)}</time>
-      <span><${Chip} state=${e.status} /><${Name} s=${e.step} /> <span class="note">${plain(e.what)}${e.by ? ', by ' + who(e.by) : ''}</span></span>
-    </li>`)}
-  </ul>`;
+  const out = [];
+  let last = '';
+  events.forEach((e, i) => {
+    if (dayKey(e.at) !== last) { last = dayKey(e.at); out.push(html`<div class="day" key=${'d' + i}>${dayLabel(e.at)}</div>`); }
+    out.push(html`<div class="event" key=${i}>
+      <time dateTime=${e.at}>${time(e.at)}</time>
+      <div><${Chip} state=${e.status} /><${Name} s=${e.step} /><span class="note">${plain(e.what)}${e.by ? ' · ' + who(e.by) : ''}</span></div>
+    </div>`);
+  });
+  return html`<div class="panel activity">${out}</div>`;
 }
 
-function AllSteps({ rows }) {
-  const [filter, setFilter] = useState('all');
+function Steps({ rows, filter, setFilter }) {
+  const [q, setQ] = useState('');
   const test = FILTERS.find(([k]) => k === filter)[2];
-  const shown = rows.filter(test);
+  const needle = q.trim().toLowerCase();
+  const shown = rows.filter(test).filter((r) => !needle || (r.title + ' ' + r.id + ' ' + r.owner).toLowerCase().includes(needle));
   return html`<div>
-    <div class="filters" role="group" aria-label="Show steps">
-      ${FILTERS.map(([k, label, t]) => html`<button key=${k} aria-pressed=${filter === k} onClick=${() => setFilter(k)}>${label} (${rows.filter(t).length})</button>`)}
+    <div class="tools">
+      <div role="group" aria-label="Show steps" style=${{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+        ${FILTERS.map(([k, label, t]) => html`<button key=${k} aria-pressed=${filter === k} onClick=${() => setFilter(k)}>${label} · ${rows.filter(t).length}</button>`)}
+      </div>
+      <input type="search" placeholder="Search steps or people" aria-label="Search steps or people" value=${q} onInput=${(e) => setQ(e.target.value)} />
     </div>
-    <div class="scroll"><table>
-      <thead><tr><th>Step</th><th>Who</th><th>Status</th></tr></thead>
+    <div class="panel table"><table>
+      <thead><tr><th>Status</th><th>Step</th><th>Who</th><th>Waiting for</th></tr></thead>
       <tbody>
         ${shown.length
           ? shown.map((r) => html`<tr key=${r.id}>
+              <td><${Chip} state=${r.state} /></td>
               <td><${Name} s=${r} /></td>
               <td>${r.owner}</td>
-              <td><${Chip} state=${r.state} />${r.state === 'waiting' ? 'for ' + r.waiting_on : ''}</td>
+              <td class="muted">${r.state === 'waiting' ? r.waiting_on.map((w) => w.title).join(', ') : '—'}</td>
             </tr>`)
-          : html`<tr><td colspan="3" class="none">No steps here.</td></tr>`}
+          : html`<tr><td colspan="4" class="none">No steps match.</td></tr>`}
       </tbody>
     </table></div>
   </div>`;
@@ -193,6 +341,7 @@ function AllSteps({ rows }) {
 function App() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
+  const [filter, setFilter] = useState('all');
   const [, tick] = useState(0);
 
   useEffect(() => {
@@ -216,66 +365,67 @@ function App() {
   const rows = useMemo(() => (data ? board(data.steps) : []), [data]);
 
   if (!data) {
-    return html`<main><header><h1>InBoxta build progress</h1>
-      ${error
-        ? html`<p class="big error">Could not load the plan (${error}). Try reloading the page.</p>`
-        : html`<p class="big">Loading the plan…</p>`}
-    </header></main>`;
+    return html`<main><div><h1>InBoxta build progress</h1>
+      ${error ? html`<p class="error" style=${{ marginTop: '8px' }}>Could not load the plan (${error}). Try reloading the page.</p>` : html`<p class="muted" style=${{ marginTop: '8px' }}>Loading the plan…</p>`}
+    </div></main>`;
   }
 
-  const n = (...st) => rows.filter((r) => st.includes(r.state)).length;
-  const done = n('merged', 'done');
   const blocked = rows.filter((r) => r.state === 'blocked');
-  const last = data.updated && data.updated.at ? data.updated : null;
+  const updated = data.updated && data.updated.at ? data.updated : null;
+  const pick = (key) => {
+    setFilter(key);
+    const box = document.getElementById('steps');
+    box.open = true;
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return html`<main>
-    <header>
-      <h1>InBoxta build progress</h1>
-      <p class="big"><b>${done}</b> of <b>${rows.length}</b> steps done · <b>${n(...ACTIVE)}</b> being worked on · <b>${n('ready')}</b> can start now</p>
-      <${Bar} pct=${(100 * done) / rows.length} label=${done + ' of ' + rows.length + ' steps done'} />
-      ${last ? html`<p class="muted">Latest change: ${plain(last.what)}, by ${who(last.by)}, ${ago(last.at)}.</p>` : null}
-      <p class="muted">This page checks for new data every minute while open.${error ? ' The last check failed (' + error + '); showing the data from before.' : ''}</p>
+    <header class="top">
+      <div>
+        <h1>InBoxta build progress</h1>
+        <p class="intro">What the team is building, who is on it, and what comes next. This page updates by itself.</p>
+      </div>
+      <span class=${'live' + (error ? ' stale' : '')} title="The page checks for new data every minute">
+        <i></i>${error ? 'Could not refresh; showing earlier data' : updated ? 'Updated ' + ago(updated.at) : 'Live'}
+      </span>
     </header>
 
+    <${Hero} rows=${rows} updated=${updated} />
+    <${Tiles} rows=${rows} onPick=${pick} />
+
     ${blocked.length
-      ? html`<div class="alert"><b>Blocked: </b>${blocked.map((r) => r.title + ' (' + r.id + ', ' + r.owner + ')' + (r.note ? ': ' + r.note : '')).join('; ')}</div>`
+      ? html`<div class="alert"><b>Blocked: </b>${blocked.map((r) => r.title + ' (' + r.owner + ')' + (r.note ? ': ' + r.note : '')).join('; ')}</div>`
       : null}
 
     <section>
-      <h2>Who is doing what</h2>
+      <div class="section-head"><h2>Who is doing what</h2><p>Each person's share of the plan</p></div>
       <div class="people">${PEOPLE.map((p) => html`<${Person} key=${p.name} person=${p} rows=${rows} />`)}</div>
     </section>
 
     <section>
-      <h2>Progress by area</h2>
-      <div class="areas">
-        ${AREAS.map(([key, label]) => {
-          const mine = rows.filter((r) => area(r.id) === key);
-          const d = mine.filter(isDone).length;
-          return html`<div class="area" key=${key}>
-            <span>${label}</span>
-            <${Bar} pct=${mine.length ? (100 * d) / mine.length : 0} label=${label + ': ' + d + ' of ' + mine.length + ' done'} />
-            <span class="area-n"><b>${d}</b> of <b>${mine.length}</b></span>
-          </div>`;
-        })}
-      </div>
+      <div class="section-head"><h2>Progress by area</h2><p>Steps finished in each part of the product</p></div>
+      <${Areas} rows=${rows} />
     </section>
 
     <section>
-      <h2>Recent changes</h2>
+      <div class="section-head"><h2>Recent changes</h2><p>The latest 12 updates</p></div>
       <${Activity} rows=${rows} />
     </section>
 
-    <details>
-      <summary>All steps, in order</summary>
-      <${AllSteps} rows=${rows} />
+    <details id="steps">
+      <summary>All ${rows.length} steps</summary>
+      <${Steps} rows=${rows} filter=${filter} setFilter=${setFilter} />
     </details>
 
     <details class="how">
-      <summary>How this page works</summary>
-      <p>The plan has ${rows.length} steps. Each one moves by itself when work happens in the code: starting work on a step marks it In progress, sending it for review marks it In review, and accepting it into the product marks it Done.</p>
-      <p>A step that has not started can start now once the steps before it are done; otherwise it waits for them. Large steps built in several parts stay In progress until their owner marks them done. Design work, which happens outside the code, is marked by its owner.</p>
-      <p>New data usually reaches this page within a few minutes of a change.</p>
+      <summary>What the statuses mean</summary>
+      <dl>
+        ${['merged', 'pr_raised', 'in_progress', 'blocked', 'ready', 'waiting'].map((k) => html`<${React.Fragment} key=${k}>
+          <dt><${Chip} state=${k} /></dt><dd>${STATES[k].hint}</dd>
+        </${React.Fragment}>`)}
+      </dl>
+      <p>Steps move by themselves as work happens in the code: starting work marks a step In progress, sending it for checking marks it In review, and accepting it into the product marks it Done. Large steps built in several parts stay In progress until all parts are done. Design work happens outside the code, so its owner marks it.</p>
+      <p>The page checks for new data every minute; a change usually shows here within a few minutes.</p>
     </details>
   </main>`;
 }
