@@ -1,8 +1,8 @@
 {
   "updated": {
-    "at": "2026-12-03T12:44:04.978Z",
-    "by": "GauriPBizzFly",
-    "what": "B2 PR raised (#46)"
+    "at": "2026-12-03T12:45:44.989Z",
+    "by": "YaminiBizzFly",
+    "what": "UI-09 PR raised (#47)"
   },
   "steps": [
     {
@@ -790,13 +790,21 @@
         "A3"
       ],
       "when": "",
-      "status": "in_progress",
+      "status": "pr_raised",
       "note": "",
-      "prs": [],
+      "prs": [
+        {
+          "number": 47,
+          "title": "feat(ui-09): individual onboarding wizard",
+          "url": "https://github.com/rahul1xl/MailAgent/pull/47",
+          "author": "YaminiBizzFly",
+          "state": "open"
+        }
+      ],
       "updated": {
-        "at": "2026-12-03T12:41:04.859Z",
+        "at": "2026-12-03T12:45:44.989Z",
         "by": "YaminiBizzFly",
-        "what": "branch ui/09-onboarding"
+        "what": "PR #47 opened"
       },
       "history": [
         {
@@ -804,6 +812,12 @@
           "at": "2026-12-03T12:41:04.859Z",
           "by": "YaminiBizzFly",
           "what": "branch ui/09-onboarding"
+        },
+        {
+          "status": "pr_raised",
+          "at": "2026-12-03T12:45:44.989Z",
+          "by": "YaminiBizzFly",
+          "what": "PR #47 opened"
         }
       ]
     },
