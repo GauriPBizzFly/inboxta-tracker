@@ -1,0 +1,33 @@
+name: deploy
+# Publishes the page and its data with GitHub Pages whenever main changes.
+# steps.json is pushed here from Gauri's machine when the private repo's tracker changes (see README).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Keep only the page and its data
+        run: |
+          node -e "const d=JSON.parse(require('fs').readFileSync('steps.json','utf8')); if(!Array.isArray(d.steps)||!d.steps.length) process.exit(1)"
+          mkdir site && cp index.html steps.json site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

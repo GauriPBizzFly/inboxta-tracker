@@ -27,7 +27,7 @@
   .big b { font-variant-numeric: tabular-nums; }
   .muted { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
   .bar { height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; }
-  .bar > div { height: 100%; background: var(--ok); }
+  .bar > div { height: 100%; background: var(--ok); transition: width .4s ease; }
   header .bar { margin-top: 14px; max-width: 640px; }
   .alert { border: 1px solid var(--bad); color: var(--bad); border-radius: var(--radius); padding: 12px 16px; }
   .people { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
@@ -49,7 +49,16 @@
   .area { display: grid; grid-template-columns: minmax(160px, 2fr) 3fr auto; align-items: center; gap: 14px; }
   .area-n { color: var(--muted); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .area-n b { color: var(--fg); }
-  @media (max-width: 520px) { .area { grid-template-columns: 1fr auto; } .area .bar { grid-column: 1 / -1; grid-row: 2; } h1 { font-size: 26px; } }
+  .activity { list-style: none; margin: 0; padding: 0; max-width: 760px; }
+  .activity li { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .activity time { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  @media (max-width: 520px) {
+    .area { grid-template-columns: 1fr auto; } .area .bar { grid-column: 1 / -1; grid-row: 2; } h1 { font-size: 26px; }
+    .activity li { grid-template-columns: 1fr; gap: 0; }
+  }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .filters button { font: inherit; font-size: 13px; padding: 3px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
+  .filters button[aria-pressed="true"] { border-color: var(--fg); font-weight: 600; }
   details > summary { cursor: pointer; font-size: 20px; font-weight: 600; }
   details[open] > summary { margin-bottom: 14px; }
   .scroll { overflow-x: auto; }
@@ -61,163 +70,217 @@
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>InBoxta build progress</h1>
-    <p class="big" id="headline">Loading the plan…</p>
-    <div class="bar" role="img" aria-label="Share of all steps that are done"><div id="bar" style="width:0"></div></div>
-    <p class="muted" id="latest"></p>
-    <p class="muted" id="fresh"></p>
-  </header>
+<div id="root"><main><header><h1>InBoxta build progress</h1><p class="big">Loading the plan…</p></header></main></div>
+<noscript><p style="padding:20px">This page needs JavaScript.</p></noscript>
 
-  <div class="alert" id="blocked" hidden></div>
+<script type="module">
+import React, { useEffect, useMemo, useState } from 'https://esm.sh/react@18.3.1';
+import { createRoot } from 'https://esm.sh/react-dom@18.3.1/client';
+import htm from 'https://esm.sh/htm@3.1.1';
 
-  <section>
-    <h2>Who is doing what</h2>
-    <div class="people">
-      <article class="card" data-person="Gauri">
-        <div class="card-head"><div><h3>Gauri</h3><p class="role">Email and AI features, Google verification</p></div><span class="score"></span></div>
-        <h4>Working on now</h4><ul class="list now"></ul>
-        <h4>Can start next</h4><p class="next"></p>
-      </article>
-      <article class="card" data-person="Pravin">
-        <div class="card-head"><div><h3>Pravin</h3><p class="role">Screens and design</p></div><span class="score"></span></div>
-        <h4>Working on now</h4><ul class="list now"></ul>
-        <h4>Can start next</h4><p class="next"></p>
-      </article>
-      <article class="card" data-person="Yamini">
-        <div class="card-head"><div><h3>Yamini</h3><p class="role">Screens</p></div><span class="score"></span></div>
-        <h4>Working on now</h4><ul class="list now"></ul>
-        <h4>Can start next</h4><p class="next"></p>
-      </article>
+const html = htm.bind(React.createElement);
+const REFRESH_MS = 60 * 1000;
+
+const LABEL = { ready: 'Can start now', waiting: 'Waiting', in_progress: 'In progress', pr_raised: 'In review', blocked: 'Blocked', merged: 'Done', done: 'Done', not_started: 'Not started' };
+const ACTIVE = ['in_progress', 'pr_raised', 'blocked'];
+const PEOPLE = [
+  { name: 'Gauri', role: 'Email and AI features, Google verification' },
+  { name: 'Pravin', role: 'Screens and design' },
+  { name: 'Yamini', role: 'Screens' },
+];
+const AREAS = [
+  ['foundation', 'Foundation: roles, sign-up, mailboxes'],
+  ['backend', 'Email and AI features'],
+  ['screens', 'Screens'],
+  ['designs', 'Designs'],
+  ['approvals', 'Google and Microsoft approvals'],
+];
+const FILTERS = [
+  ['all', 'All', () => true],
+  ['active', 'Being worked on', (r) => ACTIVE.includes(r.state)],
+  ['ready', 'Can start now', (r) => r.state === 'ready'],
+  ['waiting', 'Waiting', (r) => r.state === 'waiting'],
+  ['done', 'Done', (r) => isDone(r)],
+];
+
+const area = (id) => (id === '0' || /^A\d+$/.test(id) ? 'foundation' : /^B\d+$/.test(id) ? 'backend' : id.startsWith('UI-') ? 'screens' : /^D\d+$/.test(id) ? 'designs' : 'approvals');
+const isDone = (s) => s.state === 'merged' || s.state === 'done';
+const who = (login) => String(login || '').replace(/BizzFly$/i, '').replace(/^GauriP$/, 'Gauri');
+const day = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+const stamp = (iso) => new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const ago = (iso) => {
+  const min = Math.round((Date.now() - new Date(iso)) / 60000);
+  return min < 2 ? 'just now' : min < 60 ? min + ' minutes ago' : min < 48 * 60 ? Math.round(min / 60) + ' hours ago' : day(iso);
+};
+// Turns "PR #44 merged" style notes into plain words for readers outside the team.
+const plain = (what) => String(what || '').replace(/\s*\(#\d+\)/g, '').replace(/PR #\d+ /g, '').replace(/^merged \(slice\)/, 'one part accepted into the product').replace(/^merged\b/, 'accepted into the product').replace(/ merged\b/, ' accepted into the product')
+  .replace(/^opened\b/, 'sent for review').replace(/^branch \S+/, 'work started');
+
+function board(steps) {
+  const complete = new Set(steps.filter((s) => s.status === 'merged' || s.status === 'done').map((s) => s.id));
+  return steps.map((s) => {
+    const waiting = (s.deps || []).filter((d) => !complete.has(d));
+    return { ...s, state: s.status === 'not_started' ? (waiting.length ? 'waiting' : 'ready') : s.status, waiting_on: waiting.join(', ') };
+  });
+}
+
+const Chip = ({ state }) => html`<span class=${'chip s-' + state}>${LABEL[state] || state}</span>`;
+const Name = ({ s }) => html`<span><span class="step">${s.title}</span><span class="code">${s.id}</span></span>`;
+const Bar = ({ pct, label }) => html`<div class="bar" role="img" aria-label=${label}><div style=${{ width: pct.toFixed(1) + '%' }}></div></div>`;
+
+function Person({ person, rows }) {
+  const mine = rows.filter((r) => r.owner.includes(person.name));
+  const now = mine.filter((r) => ACTIVE.includes(r.state));
+  const ready = mine.filter((r) => r.state === 'ready');
+  return html`<article class="card">
+    <div class="card-head">
+      <div><h3>${person.name}</h3><p class="role">${person.role}</p></div>
+      <span class="score"><b>${mine.filter(isDone).length}</b> of <b>${mine.length}</b> done</span>
     </div>
-  </section>
+    <h4>Working on now</h4>
+    <ul class="list">
+      ${now.length
+        ? now.map((r) => html`<li key=${r.id}><${Chip} state=${r.state} /><${Name} s=${r} />${r.note ? html`<span class="note">${r.note}</span>` : null}</li>`)
+        : html`<li class="none">Nothing in progress right now.</li>`}
+    </ul>
+    <h4>Can start next</h4>
+    <p class="next">
+      ${ready.length
+        ? ready.slice(0, 4).map((r) => r.title).join(' · ') + (ready.length > 4 ? ' · and ' + (ready.length - 4) + ' more' : '')
+        : html`<span class="none">Nothing yet: their next steps wait for earlier ones.</span>`}
+    </p>
+  </article>`;
+}
 
-  <section>
-    <h2>Progress by area</h2>
-    <div class="areas" id="areas"></div>
-  </section>
+function Activity({ rows }) {
+  const events = rows
+    .flatMap((r) => (r.history || []).map((h) => ({ ...h, step: r })))
+    .filter((h) => h.at && h.by !== 'tracker setup')
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .slice(0, 10);
+  if (!events.length) return html`<p class="none">No changes recorded yet.</p>`;
+  return html`<ul class="activity">
+    ${events.map((e, i) => html`<li key=${i}>
+      <time dateTime=${e.at}>${stamp(e.at)}</time>
+      <span><${Chip} state=${e.status} /><${Name} s=${e.step} /> <span class="note">${plain(e.what)}${e.by ? ', by ' + who(e.by) : ''}</span></span>
+    </li>`)}
+  </ul>`;
+}
 
-  <details>
-    <summary>All steps, in order</summary>
-    <div class="scroll"><table><thead><tr><th>Step</th><th>Who</th><th>Status</th></tr></thead><tbody id="all"></tbody></table></div>
-  </details>
+function AllSteps({ rows }) {
+  const [filter, setFilter] = useState('all');
+  const test = FILTERS.find(([k]) => k === filter)[2];
+  const shown = rows.filter(test);
+  return html`<div>
+    <div class="filters" role="group" aria-label="Show steps">
+      ${FILTERS.map(([k, label, t]) => html`<button key=${k} aria-pressed=${filter === k} onClick=${() => setFilter(k)}>${label} (${rows.filter(t).length})</button>`)}
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Step</th><th>Who</th><th>Status</th></tr></thead>
+      <tbody>
+        ${shown.length
+          ? shown.map((r) => html`<tr key=${r.id}>
+              <td><${Name} s=${r} /></td>
+              <td>${r.owner}</td>
+              <td><${Chip} state=${r.state} />${r.state === 'waiting' ? 'for ' + r.waiting_on : ''}</td>
+            </tr>`)
+          : html`<tr><td colspan="3" class="none">No steps here.</td></tr>`}
+      </tbody>
+    </table></div>
+  </div>`;
+}
 
-  <details class="how">
-    <summary>How this page works</summary>
-    <p>The plan has 50 steps. Each one moves by itself when work happens in the code: starting work on a step marks it In progress, sending it for review marks it In review, and accepting it into the product marks it Done.</p>
-    <p>A step that has not started can start now once the steps before it are done; otherwise it waits for them. Large steps built in several parts stay In progress until their owner marks them done. Design work, which happens outside the code, is marked by its owner.</p>
-    <p>This page checks for changes every 15 minutes.</p>
-  </details>
-</main>
+function App() {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+  const [, tick] = useState(0);
 
-<script>
-(() => {
-  const LABEL = { ready: 'Can start now', waiting: 'Waiting', in_progress: 'In progress', pr_raised: 'In review', blocked: 'Blocked', merged: 'Done', done: 'Done', not_started: 'Not started' };
-  const ACTIVE = ['in_progress', 'pr_raised', 'blocked'];
-  const AREAS = [
-    ['foundation', 'Foundation: roles, sign-up, mailboxes'],
-    ['backend', 'Email and AI features'],
-    ['screens', 'Screens'],
-    ['designs', 'Designs'],
-    ['approvals', 'Google and Microsoft approvals'],
-  ];
-  const area = (id) => (id === '0' || /^A\d+$/.test(id) ? 'foundation' : /^B\d+$/.test(id) ? 'backend' : id.startsWith('UI-') ? 'screens' : /^D\d+$/.test(id) ? 'designs' : 'approvals');
-  const isDone = (s) => s.state === 'merged' || s.state === 'done';
-  const who = (login) => String(login || '').replace(/BizzFly$/i, '').replace(/^GauriP$/, 'Gauri');
-  const day = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
-  const ago = (iso) => {
-    const min = Math.round((Date.now() - new Date(iso)) / 60000);
-    return min < 2 ? 'just now' : min < 60 ? min + ' minutes ago' : min < 48 * 60 ? Math.round(min / 60) + ' hours ago' : day(iso);
-  };
-  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  const chip = (state) => el('span', 'chip s-' + state, LABEL[state] || state);
-  const name = (s) => { const span = el('span'); span.append(el('span', 'step', s.title), el('span', 'code', s.id)); return span; };
-  const $ = (sel) => document.querySelector(sel);
+  useEffect(() => {
+    let alive = true;
+    const load = async () => {
+      try {
+        const res = await fetch('steps.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        if (!Array.isArray(json.steps)) throw new Error('unexpected data');
+        if (alive) { setData(json); setError(''); }
+      } catch (e) {
+        if (alive) setError(e.message);
+      }
+    };
+    load();
+    const id = setInterval(() => { load(); tick((n) => n + 1); }, REFRESH_MS);
+    return () => { alive = false; clearInterval(id); };
+  }, []);
 
-  function board(steps) {
-    const complete = new Set(steps.filter((s) => s.status === 'merged' || s.status === 'done').map((s) => s.id));
-    return steps.map((s) => {
-      const waiting = (s.deps || []).filter((d) => !complete.has(d));
-      return { ...s, state: s.status === 'not_started' ? (waiting.length ? 'waiting' : 'ready') : s.status, waiting_on: waiting.join(', ') };
-    });
+  const rows = useMemo(() => (data ? board(data.steps) : []), [data]);
+
+  if (!data) {
+    return html`<main><header><h1>InBoxta build progress</h1>
+      ${error
+        ? html`<p class="big error">Could not load the plan (${error}). Try reloading the page.</p>`
+        : html`<p class="big">Loading the plan…</p>`}
+    </header></main>`;
   }
 
-  function render(data) {
-    const rows = board(data.steps);
-    const n = (...st) => rows.filter((r) => st.includes(r.state)).length;
-    const done = n('merged', 'done');
+  const n = (...st) => rows.filter((r) => st.includes(r.state)).length;
+  const done = n('merged', 'done');
+  const blocked = rows.filter((r) => r.state === 'blocked');
+  const last = data.updated && data.updated.at ? data.updated : null;
 
-    const head = $('#headline');
-    head.replaceChildren(
-      el('b', null, String(done)), ' of ', el('b', null, String(rows.length)), ' steps done · ',
-      el('b', null, String(n(...ACTIVE))), ' being worked on · ', el('b', null, String(n('ready'))), ' can start now');
-    $('#bar').style.width = (100 * done / rows.length).toFixed(1) + '%';
+  return html`<main>
+    <header>
+      <h1>InBoxta build progress</h1>
+      <p class="big"><b>${done}</b> of <b>${rows.length}</b> steps done · <b>${n(...ACTIVE)}</b> being worked on · <b>${n('ready')}</b> can start now</p>
+      <${Bar} pct=${(100 * done) / rows.length} label=${done + ' of ' + rows.length + ' steps done'} />
+      ${last ? html`<p class="muted">Latest change: ${plain(last.what)}, by ${who(last.by)}, ${ago(last.at)}.</p>` : null}
+      <p class="muted">This page checks for new data every minute while open.${error ? ' The last check failed (' + error + '); showing the data from before.' : ''}</p>
+    </header>
 
-    const last = rows.filter((r) => r.updated && r.updated.at && r.updated.by !== 'tracker setup')
-      .sort((a, b) => b.updated.at.localeCompare(a.updated.at))[0];
-    $('#latest').textContent = last ? 'Latest change: ' + last.title + ' (' + last.id + '): ' + last.updated.what + ', by ' + who(last.updated.by) + ', ' + ago(last.updated.at) + '.' : '';
+    ${blocked.length
+      ? html`<div class="alert"><b>Blocked: </b>${blocked.map((r) => r.title + ' (' + r.id + ', ' + r.owner + ')' + (r.note ? ': ' + r.note : '')).join('; ')}</div>`
+      : null}
 
-    const blocked = rows.filter((r) => r.state === 'blocked');
-    const box = $('#blocked');
-    box.hidden = !blocked.length;
-    box.replaceChildren(el('b', null, 'Blocked: '), blocked.map((r) => r.title + ' (' + r.id + ', ' + r.owner + ')' + (r.note ? ': ' + r.note : '')).join('; '));
+    <section>
+      <h2>Who is doing what</h2>
+      <div class="people">${PEOPLE.map((p) => html`<${Person} key=${p.name} person=${p} rows=${rows} />`)}</div>
+    </section>
 
-    for (const card of document.querySelectorAll('.card')) {
-      const person = card.dataset.person;
-      const mine = rows.filter((r) => r.owner.includes(person));
-      card.querySelector('.score').replaceChildren(el('b', null, String(mine.filter(isDone).length)), ' of ', el('b', null, String(mine.length)), ' done');
-      const now = mine.filter((r) => ACTIVE.includes(r.state));
-      const ul = card.querySelector('.now');
-      ul.replaceChildren(...(now.length ? now.map((r) => {
-        const li = el('li');
-        li.append(chip(r.state), name(r));
-        if (r.note) li.append(el('span', 'note', r.note));
-        return li;
-      }) : [el('li', 'none', 'Nothing in progress right now.')]));
-      const ready = mine.filter((r) => r.state === 'ready');
-      const next = card.querySelector('.next');
-      if (!ready.length) next.replaceChildren(el('span', 'none', 'Nothing yet: their next steps wait for earlier ones.'));
-      else next.textContent = ready.slice(0, 4).map((r) => r.title).join(' · ') + (ready.length > 4 ? ' · and ' + (ready.length - 4) + ' more' : '');
-    }
+    <section>
+      <h2>Progress by area</h2>
+      <div class="areas">
+        ${AREAS.map(([key, label]) => {
+          const mine = rows.filter((r) => area(r.id) === key);
+          const d = mine.filter(isDone).length;
+          return html`<div class="area" key=${key}>
+            <span>${label}</span>
+            <${Bar} pct=${mine.length ? (100 * d) / mine.length : 0} label=${label + ': ' + d + ' of ' + mine.length + ' done'} />
+            <span class="area-n"><b>${d}</b> of <b>${mine.length}</b></span>
+          </div>`;
+        })}
+      </div>
+    </section>
 
-    $('#areas').replaceChildren(...AREAS.map(([key, label]) => {
-      const mine = rows.filter((r) => area(r.id) === key);
-      const d = mine.filter(isDone).length;
-      const row = el('div', 'area');
-      const bar = el('div', 'bar'); bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', label + ': ' + d + ' of ' + mine.length + ' done');
-      const fill = el('div'); fill.style.width = (mine.length ? 100 * d / mine.length : 0).toFixed(1) + '%'; bar.append(fill);
-      const count = el('span', 'area-n'); count.append(el('b', null, String(d)), ' of ', el('b', null, String(mine.length)));
-      row.append(el('span', null, label), bar, count);
-      return row;
-    }));
+    <section>
+      <h2>Recent changes</h2>
+      <${Activity} rows=${rows} />
+    </section>
 
-    $('#all').replaceChildren(...rows.map((r) => {
-      const tr = el('tr');
-      const step = el('td'); step.append(name(r));
-      const st = el('td'); st.append(chip(r.state));
-      if (r.state === 'waiting') st.append('for ' + r.waiting_on);
-      tr.append(step, el('td', null, r.owner), st);
-      return tr;
-    }));
-  }
+    <details>
+      <summary>All steps, in order</summary>
+      <${AllSteps} rows=${rows} />
+    </details>
 
-  async function load() {
-    try {
-      const res = await fetch('steps.json?t=' + Date.now(), { cache: 'no-store' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-      render(data);
-      $('#fresh').textContent = data.updated && data.updated.at ? 'Tracker last written ' + ago(data.updated.at) + '. This page reloads its data every 5 minutes while open.' : '';
-    } catch (e) {
-      const h = $('#headline');
-      h.className = 'big error';
-      h.textContent = 'Could not load the plan (' + e.message + '). Try reloading the page.';
-    }
-  }
-  load();
-  setInterval(load, 5 * 60 * 1000);
-})();
+    <details class="how">
+      <summary>How this page works</summary>
+      <p>The plan has ${rows.length} steps. Each one moves by itself when work happens in the code: starting work on a step marks it In progress, sending it for review marks it In review, and accepting it into the product marks it Done.</p>
+      <p>A step that has not started can start now once the steps before it are done; otherwise it waits for them. Large steps built in several parts stay In progress until their owner marks them done. Design work, which happens outside the code, is marked by its owner.</p>
+      <p>New data usually reaches this page within a few minutes of a change.</p>
+    </details>
+  </main>`;
+}
+
+createRoot(document.getElementById('root')).render(html`<${App} />`);
 </script>
 </body>
 </html>
