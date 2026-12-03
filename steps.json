@@ -1,0 +1,1018 @@
+{
+  "updated": {
+    "at": "2026-12-03T09:42:05.011Z",
+    "by": "GauriPBizzFly",
+    "what": "B1 PR raised (#37)"
+  },
+  "steps": [
+    {
+      "order": "0",
+      "id": "0",
+      "title": "Setup on every PC (repo access, pull main)",
+      "owner": "All three",
+      "deps": [],
+      "when": "Once on each PC (Stage A is merged)",
+      "status": "done",
+      "note": "All three have pushed to the repo.",
+      "prs": [],
+      "updated": {
+        "at": "2026-12-03T09:30:53.328Z",
+        "by": "tracker setup",
+        "what": "set at setup"
+      },
+      "history": [
+        {
+          "status": "done",
+          "at": "2026-12-03T09:30:53.328Z",
+          "by": "tracker setup",
+          "what": "set at setup"
+        }
+      ]
+    },
+    {
+      "order": "A",
+      "id": "A1",
+      "title": "Stage A: three roles",
+      "owner": "Gauri",
+      "deps": [],
+      "when": "",
+      "status": "merged",
+      "note": "",
+      "prs": [
+        {
+          "number": 14,
+          "title": "Feat/a1 role collapse",
+          "url": "https://github.com/rahul1xl/MailAgent/pull/14",
+          "author": "GauriPBizzFly",
+          "state": "merged",
+          "merged_by": "GauriPBizzFly",
+          "merged_at": "2026-12-02T07:45:01Z"
+        }
+      ],
+      "updated": {
+        "at": "2026-12-02T07:45:01Z",
+        "by": "GauriPBizzFly",
+        "what": "PR #14 merged"
+      },
+      "history": [
+        {
+          "status": "merged",
+          "at": "2026-12-02T07:45:01Z",
+          "by": "GauriPBizzFly",
+          "what": "PR #14 merged"
+        }
+      ]
+    },
+    {
+      "order": "A",
+      "id": "A2",
+      "title": "Stage A: mailbox ownership and owner-only visibility",
+      "owner": "Gauri",
+      "deps": [
+        "A1"
+      ],
+      "when": "",
+      "status": "merged",
+      "note": "",
+      "prs": [
+        {
+          "number": 15,
+          "title": "feat(A2): mailbox ownership and owner-only visibility",
+          "url": "https://github.com/rahul1xl/MailAgent/pull/15",
+          "author": "GauriPBizzFly",
+          "state": "merged",
+          "merged_by": "GauriPBizzFly",
+          "merged_at": "2026-12-02T10:33:11Z"
+        }
+      ],
+      "updated": {
+        "at": "2026-12-02T10:33:11Z",
+        "by": "GauriPBizzFly",
+        "what": "PR #15 merged"
+      },
+      "history": [
+        {
+          "status": "merged",
+          "at": "2026-12-02T10:33:11Z",
+          "by": "GauriPBizzFly",
+          "what": "PR #15 merged"
+        }
+      ]
+    },
+    {
+      "order": "A",
+      "id": "A3",
+      "title": "Stage A: individual sign-up, provisioning, trials, Sign in with Google",
+      "owner": "Gauri",
+      "deps": [
+        "A2"
+      ],
+      "when": "",
+      "status": "merged",
+      "note": "",
+      "prs": [
+        {
+          "number": 16,
+          "title": "feat(A3): individual sign-up, Super Admin provisioning, Business trials, Sign in with Google",
+          "url": "https://github.com/rahul1xl/MailAgent/pull/16",
+          "author": "GauriPBizzFly",
+          "state": "merged",
+          "merged_by": "GauriPBizzFly",
+          "merged_at": "2026-12-02T12:16:25Z"
+        }
+      ],
+      "updated": {
+        "at": "2026-12-02T12:16:25Z",
+        "by": "GauriPBizzFly",
+        "what": "PR #16 merged"
+      },
+      "history": [
+        {
+          "status": "merged",
+          "at": "2026-12-02T12:16:25Z",
+          "by": "GauriPBizzFly",
+          "what": "PR #16 merged"
+        }
+      ]
+    },
+    {
+      "order": "A",
+      "id": "A4",
+      "title": "Stage A: mailbox connection approval",
+      "owner": "Gauri",
+      "deps": [
+        "A3"
+      ],
+      "when": "",
+      "status": "merged",
+      "note": "",
+      "prs": [
+        {
+          "number": 17,
+          "title": "feat(A4): mailbox connection approval",
+          "url": "https://github.com/rahul1xl/MailAgent/pull/17",
+          "author": "GauriPBizzFly",
+          "state": "merged",
+          "merged_by": "GauriPBizzFly",
+          "merged_at": "2026-12-02T12:55:22Z"
+        }
+      ],
+      "updated": {
+        "at": "2026-12-02T12:55:22Z",
+        "by": "GauriPBizzFly",
+        "what": "PR #17 merged"
+      },
+      "history": [
+        {
+          "status": "merged",
+          "at": "2026-12-02T12:55:22Z",
+          "by": "GauriPBizzFly",
+          "what": "PR #17 merged"
+        }
+      ]
+    },
+    {
+      "order": "A",
+      "id": "A5",
+      "title": "Stage A: mailbox switcher and provider layer",
+      "owner": "Gauri",
+      "deps": [
+        "A4"
+      ],
+      "when": "",
+      "status": "merged",
+      "note": "",
+      "prs": [
+        {
+          "number": 22,
+          "title": "feat(A5): mailbox switcher and provider layer",
+          "url": "https://github.com/rahul1xl/MailAgent/pull/22",
+          "author": "GauriPBizzFly",
+          "state": "merged",
+          "merged_by": "GauriPBizzFly",
+          "merged_at": "2026-12-03T05:07:00Z"
+        }
+      ],
+      "updated": {
+        "at": "2026-12-03T05:07:00Z",
+        "by": "GauriPBizzFly",
+        "what": "PR #22 merged"
+      },
+      "history": [
+        {
+          "status": "merged",
+          "at": "2026-12-03T05:07:00Z",
+          "by": "GauriPBizzFly",
+          "what": "PR #22 merged"
+        }
+      ]
+    },
+    {
+      "order": "1",
+      "id": "V",
+      "title": "Google OAuth verification pack, submitted to Google",
+      "owner": "Gauri",
+      "deps": [
+        "A5"
+      ],
+      "when": "NOW. Submit first: Google review runs for weeks while B1-B8 continue",
+      "slices": true,
+      "status": "in_progress",
+      "note": "Pack merged (#23); not submitted to Google yet. Needed first: /privacy and /terms pages, deleting synced mail on disconnect (B1 slice 5), the real domain, support email and company name.",
+      "prs": [
+        {
+          "number": 23,
+          "title": "feat(V): google oauth verification pack",
+          "url": "https://github.com/rahul1xl/MailAgent/pull/23",
+          "author": "GauriPBizzFly",
+          "state": "merged",
+          "merged_by": "GauriPBizzFly",
+          "merged_at": "2026-12-03T05:30:40Z"
+        }
+      ],
+      "updated": {
+        "at": "2026-12-03T05:30:40Z",
+        "by": "GauriPBizzFly",
+        "what": "PR #23 merged (slice)"
+      },
+      "history": [
+        {
+          "status": "in_progress",
+          "at": "2026-12-03T05:30:40Z",
+          "by": "GauriPBizzFly",
+          "what": "PR #23 merged (slice)"
+        }
+      ]
+    },
+    {
+      "order": "2",
+      "id": "B1",
+      "title": "Complete email client on Gmail",
+      "owner": "Gauri",
+      "deps": [
+        "A5"
+      ],
+      "when": "NOW, right after V is submitted; parallel with Google review",
+      "slices": true,
+      "status": "pr_raised",
+      "note": "Slices 1-3 merged. Next: slice 4 (search, bulk actions, shortcuts, notifications), slice 5 (delete synced mail on disconnect, needed to submit V).",
+      "prs": [
+        {
+          "number": 28,
+          "title": "feat(B1): two-way sync and gmail actions (slice 1)",
+          "url": "https://github.com/rahul1xl/MailAgent/pull/28",
+          "author": "GauriPBizzFly",
+          "state": "merged",
+          "merged_by": "GauriPBizzFly",
+          "merged_at": "2026-12-03T07:08:09Z"
+        },
+        {
+          "number": 34,
+          "title": "feat(B1): compose without AI, attachments, signatures, templates, contacts (slice 2)",
+          "url": "https://github.com/rahul1xl/MailAgent/pull/34",
+          "author": "GauriPBizzFly",
+          "state": "merged",
+          "merged_by": "GauriPBizzFly",
+          "merged_at": "2026-12-03T07:58:59Z"
+        },
+        {
+          "number": 35,
+          "title": "feat(B1): scheduled send, per-user daily limit, workspace signature in Settings (slice 3)",
+          "url": "https://github.com/rahul1xl/MailAgent/pull/35",
+          "author": "GauriPBizzFly",
+          "state": "merged",
+          "merged_by": "GauriPBizzFly",
+          "merged_at": "2026-12-03T09:02:50Z"
+        },
+        {
+          "number": 37,
+          "title": "feat(B1): search operators, saved searches, more bulk actions, keyboard shortcuts, notifications (slice 4)",
+          "url": "https://github.com/rahul1xl/MailAgent/pull/37",
+          "author": "GauriPBizzFly",
+          "state": "open"
+        }
+      ],
+      "updated": {
+        "at": "2026-12-03T09:42:05.011Z",
+        "by": "GauriPBizzFly",
+        "what": "PR #37 opened"
+      },
+      "history": [
+        {
+          "status": "in_progress",
+          "at": "2026-12-03T09:02:50Z",
+          "by": "GauriPBizzFly",
+          "what": "PR #35 merged (slice)"
+        },
+        {
+          "status": "pr_raised",
+          "at": "2026-12-03T09:42:05.011Z",
+          "by": "GauriPBizzFly",
+          "what": "PR #37 opened"
+        }
+      ]
+    },
+    {
+      "order": "3",
+      "id": "UI-01",
+      "title": "Design tokens",
+      "owner": "Pravin",
+      "deps": [],
+      "when": "NOW, parallel with B1",
+      "status": "merged",
+      "note": "",
+      "prs": [
+        {
+          "number": 24,
+          "title": "feat(ui-01): design tokens",
+          "url": "https://github.com/rahul1xl/MailAgent/pull/24",
+          "author": "PravinBizzFly",
+          "state": "merged",
+          "merged_by": "GauriPBizzFly",
+          "merged_at": "2026-12-03T05:34:46Z"
+        },
+        {
+          "number": 29,
+          "title": "UI/01 tokens",
+          "url": "https://github.com/rahul1xl/MailAgent/pull/29",
+          "author": "GauriPBizzFly",
+          "state": "merged",
+          "merged_by": "GauriPBizzFly",
+          "merged_at": "2026-12-03T07:08:07Z"
+        }
+      ],
+      "updated": {
+        "at": "2026-12-03T07:08:07Z",
+        "by": "GauriPBizzFly",
+        "what": "PR #29 merged"
+      },
+      "history": [
+        {
+          "status": "merged",
+          "at": "2026-12-03T07:08:07Z",
+          "by": "GauriPBizzFly",
+          "what": "PR #29 merged"
+        }
+      ]
+    },
+    {
+      "order": "4",
+      "id": "UI-02",
+      "title": "Base components",
+      "owner": "Pravin + Yamini",
+      "deps": [
+        "UI-01"
+      ],
+      "when": "Yamini builds the three chips",
+      "status": "merged",
+      "note": "",
+      "prs": [
+        {
+          "number": 25,
+          "title": "feat(ui-02): base components",
+          "url": "https://github.com/rahul1xl/MailAgent/pull/25",
+          "author": "PravinBizzFly",
+          "state": "merged",
+          "merged_by": "GauriPBizzFly",
+          "merged_at": "2026-12-03T06:04:51Z"
+        },
+        {
+          "number": 27,
+          "title": "feat(ui-02): status, priority and deadline-source chips",
+          "url": "https://github.com/rahul1xl/MailAgent/pull/27",
+          "author": "YaminiBizzFly",
+          "state": "merged",
+          "merged_by": "YaminiBizzFly",
+          "merged_at": "2026-12-03T06:36:17Z"
+        }
+      ],
+      "updated": {
+        "at": "2026-12-03T06:36:17Z",
+        "by": "YaminiBizzFly",
+        "what": "PR #27 merged"
+      },
+      "history": [
+        {
+          "status": "merged",
+          "at": "2026-12-03T06:36:17Z",
+          "by": "YaminiBizzFly",
+          "what": "PR #27 merged"
+        }
+      ]
+    },
+    {
+      "order": "5",
+      "id": "D1",
+      "title": "Design: design system + Stage A screens",
+      "owner": "Pravin (or designer)",
+      "deps": [],
+      "when": "Parallel with UI-01 / UI-02; stays ahead of code",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "6",
+      "id": "UI-03",
+      "title": "App shell",
+      "owner": "Pravin",
+      "deps": [
+        "UI-02",
+        "A1"
+      ],
+      "when": "",
+      "status": "merged",
+      "note": "",
+      "prs": [
+        {
+          "number": 31,
+          "title": "UI/03 shell",
+          "url": "https://github.com/rahul1xl/MailAgent/pull/31",
+          "author": "PravinBizzFly",
+          "state": "closed"
+        },
+        {
+          "number": 32,
+          "title": "feat(ui-03): app shell",
+          "url": "https://github.com/rahul1xl/MailAgent/pull/32",
+          "author": "PravinBizzFly",
+          "state": "merged",
+          "merged_by": "GauriPBizzFly",
+          "merged_at": "2026-12-03T09:15:28Z"
+        }
+      ],
+      "updated": {
+        "at": "2026-12-03T09:15:28Z",
+        "by": "GauriPBizzFly",
+        "what": "PR #32 merged"
+      },
+      "history": [
+        {
+          "status": "merged",
+          "at": "2026-12-03T09:15:28Z",
+          "by": "GauriPBizzFly",
+          "what": "PR #32 merged"
+        }
+      ]
+    },
+    {
+      "order": "7",
+      "id": "UI-04",
+      "title": "Organisation switcher + role badge",
+      "owner": "Pravin",
+      "deps": [
+        "UI-03",
+        "A1"
+      ],
+      "when": "",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "8",
+      "id": "UI-06",
+      "title": "My mailboxes",
+      "owner": "Yamini",
+      "deps": [
+        "UI-02",
+        "A2"
+      ],
+      "when": "Parallel with UI-03 / UI-04",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "9",
+      "id": "UI-07",
+      "title": "Connect mailbox flow + status chips",
+      "owner": "Yamini",
+      "deps": [
+        "UI-06",
+        "A4"
+      ],
+      "when": "",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "10",
+      "id": "UI-05",
+      "title": "Mailbox switcher",
+      "owner": "Yamini",
+      "deps": [
+        "UI-03",
+        "A5"
+      ],
+      "when": "Unlocked by A5; start when UI-03 is merged",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "11",
+      "id": "UI-08",
+      "title": "Public sign-up + Google login",
+      "owner": "Pravin",
+      "deps": [
+        "UI-02",
+        "A3"
+      ],
+      "when": "",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "12",
+      "id": "UI-10",
+      "title": "First-Admin invitation accept page",
+      "owner": "Pravin",
+      "deps": [
+        "UI-02",
+        "A3"
+      ],
+      "when": "",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "13",
+      "id": "UI-09",
+      "title": "Individual onboarding wizard",
+      "owner": "Yamini",
+      "deps": [
+        "UI-07",
+        "UI-08",
+        "A3"
+      ],
+      "when": "",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "14",
+      "id": "UI-11",
+      "title": "Team page",
+      "owner": "Pravin",
+      "deps": [
+        "UI-03",
+        "A1"
+      ],
+      "when": "",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "15",
+      "id": "UI-14",
+      "title": "Organisation mailboxes table",
+      "owner": "Pravin",
+      "deps": [
+        "UI-06",
+        "A2"
+      ],
+      "when": "",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "16",
+      "id": "UI-12",
+      "title": "Mailbox Requests tab + badge",
+      "owner": "Pravin",
+      "deps": [
+        "UI-06",
+        "UI-11",
+        "A4"
+      ],
+      "when": "",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "17",
+      "id": "UI-13",
+      "title": "Organisation settings",
+      "owner": "Pravin",
+      "deps": [
+        "UI-12",
+        "A4"
+      ],
+      "when": "",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "18",
+      "id": "UI-16",
+      "title": "Super Admin console shell",
+      "owner": "Pravin",
+      "deps": [
+        "UI-03",
+        "A1"
+      ],
+      "when": "",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "19",
+      "id": "UI-17",
+      "title": "Workspaces table",
+      "owner": "Pravin",
+      "deps": [
+        "UI-16",
+        "A3"
+      ],
+      "when": "",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "20",
+      "id": "UI-18",
+      "title": "Create organisation + Trial requests",
+      "owner": "Pravin",
+      "deps": [
+        "UI-17",
+        "A3"
+      ],
+      "when": "",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "21",
+      "id": "UI-19",
+      "title": "Providers + Plans & limits",
+      "owner": "Pravin",
+      "deps": [
+        "UI-16",
+        "A5"
+      ],
+      "when": "Unlocked by A5",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "22",
+      "id": "D2",
+      "title": "Design: mail workspace screens (B1-B3)",
+      "owner": "Yamini (or designer)",
+      "deps": [
+        "D1"
+      ],
+      "when": "Now, before B1 is merged and before Yamini codes the inbox",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "23",
+      "id": "UI-21",
+      "title": "Inbox list + detail",
+      "owner": "Yamini",
+      "deps": [
+        "UI-02",
+        "UI-05",
+        "B1",
+        "B2"
+      ],
+      "when": "Start on mock data now; connect when B1 / B2 merge",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "24",
+      "id": "UI-22",
+      "title": "Composer + client features",
+      "owner": "Yamini",
+      "deps": [
+        "UI-21",
+        "B1"
+      ],
+      "when": "Connect when B1 merges",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "25",
+      "id": "B2",
+      "title": "AI categorisation, priority, deadlines, summaries, drafts",
+      "owner": "Gauri",
+      "deps": [
+        "B1"
+      ],
+      "when": "",
+      "slices": true,
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "26",
+      "id": "B3",
+      "title": "Actions, follow-ups, commitments, completeness checker",
+      "owner": "Gauri",
+      "deps": [
+        "B2"
+      ],
+      "when": "",
+      "slices": true,
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "27",
+      "id": "UI-20",
+      "title": "Overview dashboard",
+      "owner": "Yamini",
+      "deps": [
+        "UI-03",
+        "B3"
+      ],
+      "when": "",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "28",
+      "id": "UI-23",
+      "title": "AI Drafts + completeness check",
+      "owner": "Yamini",
+      "deps": [
+        "UI-21",
+        "B2",
+        "B3"
+      ],
+      "when": "",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "29",
+      "id": "UI-24",
+      "title": "My work",
+      "owner": "Yamini",
+      "deps": [
+        "UI-21",
+        "B3"
+      ],
+      "when": "",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "30",
+      "id": "UI-25",
+      "title": "Follow-ups",
+      "owner": "Yamini",
+      "deps": [
+        "UI-24",
+        "B3"
+      ],
+      "when": "",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "31",
+      "id": "UI-26",
+      "title": "Commitments",
+      "owner": "Yamini",
+      "deps": [
+        "UI-24",
+        "B3"
+      ],
+      "when": "",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "32",
+      "id": "D3",
+      "title": "Design: projects, assistant, calendar, usage (B4-B6)",
+      "owner": "Pravin (or designer)",
+      "deps": [
+        "D1"
+      ],
+      "when": "Before B4",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "33",
+      "id": "B4",
+      "title": "Projects, dependencies, resolution, decisions",
+      "owner": "Gauri",
+      "deps": [
+        "B3"
+      ],
+      "when": "",
+      "slices": true,
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "34",
+      "id": "UI-27",
+      "title": "Projects",
+      "owner": "Yamini",
+      "deps": [
+        "UI-24",
+        "B4"
+      ],
+      "when": "",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "35",
+      "id": "B5",
+      "title": "Assistant, calendar, automation, personalisation, analytics",
+      "owner": "Gauri",
+      "deps": [
+        "B4"
+      ],
+      "when": "",
+      "slices": true,
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "36",
+      "id": "UI-15",
+      "title": "Admin reports + Audit log",
+      "owner": "Pravin",
+      "deps": [
+        "UI-03",
+        "B5"
+      ],
+      "when": "",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "37",
+      "id": "B6",
+      "title": "Shared mailboxes, org reports, AI usage, BYOK, billing",
+      "owner": "Gauri",
+      "deps": [
+        "B5"
+      ],
+      "when": "",
+      "slices": true,
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "38",
+      "id": "UI-28",
+      "title": "Plan & usage page",
+      "owner": "Yamini",
+      "deps": [
+        "UI-06",
+        "B6"
+      ],
+      "when": "",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "39",
+      "id": "UI-29",
+      "title": "Remove old components and screens",
+      "owner": "Pravin",
+      "deps": [
+        "UI-01",
+        "UI-02",
+        "UI-03",
+        "UI-04",
+        "UI-05",
+        "UI-06",
+        "UI-07",
+        "UI-08",
+        "UI-09",
+        "UI-10",
+        "UI-11",
+        "UI-12",
+        "UI-13",
+        "UI-14",
+        "UI-15",
+        "UI-16",
+        "UI-17",
+        "UI-18",
+        "UI-19",
+        "UI-20",
+        "UI-21",
+        "UI-22",
+        "UI-23",
+        "UI-24",
+        "UI-25",
+        "UI-26",
+        "UI-27",
+        "UI-28"
+      ],
+      "when": "After UI-01 to UI-28",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "40",
+      "id": "UI-30",
+      "title": "Final UI QA",
+      "owner": "Pravin + Yamini",
+      "deps": [
+        "UI-29"
+      ],
+      "when": "",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "-",
+      "id": "MV",
+      "title": "Microsoft verification (app registered in Microsoft Entra)",
+      "owner": "Gauri",
+      "deps": [],
+      "when": "Register the app in Microsoft Entra first",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "41",
+      "id": "B7",
+      "title": "Outlook through Microsoft Graph",
+      "owner": "Gauri",
+      "deps": [
+        "B6",
+        "MV"
+      ],
+      "when": "Register the app in Microsoft Entra first",
+      "slices": true,
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "-",
+      "id": "GV",
+      "title": "Google verification approved (by Google)",
+      "owner": "Google",
+      "deps": [
+        "V"
+      ],
+      "when": "Weeks after V is submitted",
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    },
+    {
+      "order": "42",
+      "id": "B8",
+      "title": "Security, testing, launch",
+      "owner": "Gauri",
+      "deps": [
+        "B7",
+        "UI-30",
+        "GV"
+      ],
+      "when": "Last step",
+      "slices": true,
+      "status": "not_started",
+      "note": "",
+      "prs": []
+    }
+  ]
+}

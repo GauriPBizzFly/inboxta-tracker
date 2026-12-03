@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>InBoxta build progress</title>
+<style>
+  :root {
+    --bg: #faf9f5; --panel: #ffffff; --fg: #1f1e1d; --muted: #6b6a66; --line: #e6e3da;
+    --ok: #2f7d4f; --bad: #b3261e; --progress: #2563eb; --review: #7c3aed; --ready: #0e7490;
+    --radius: 10px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1d1c1a; --panel: #262523; --fg: #eeece6; --muted: #a29f96; --line: #3a3935;
+      --ok: #5fbf85; --bad: #f2867f; --progress: #7aa2ff; --review: #b794f6; --ready: #4fc3d9; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); line-height: 1.45; }
+  main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 48px; display: flex; flex-direction: column; gap: 32px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 32px; margin: 0 0 8px; }
+  h2 { font-size: 20px; font-weight: 600; margin: 0 0 14px; }
+  h3 { font-size: 18px; font-weight: 600; margin: 0; }
+  h4 { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 16px 0 6px; }
+  .big { margin: 0; font-size: 19px; }
+  .big b { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+  .bar { height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; }
+  .bar > div { height: 100%; background: var(--ok); }
+  header .bar { margin-top: 14px; max-width: 640px; }
+  .alert { border: 1px solid var(--bad); color: var(--bad); border-radius: var(--radius); padding: 12px 16px; }
+  .people { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .role { color: var(--muted); font-size: 13px; margin: 2px 0 0; }
+  .score { color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .score b { color: var(--fg); }
+  ul.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .step { font-weight: 600; }
+  .code { color: var(--muted); font-size: 12px; margin-left: 5px; }
+  .note { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .next { margin: 0; }
+  .none { color: var(--muted); }
+  .chip { display: inline-block; padding: 0 8px; margin-right: 6px; border-radius: 999px; font-size: 12px; white-space: nowrap; border: 1px solid currentColor; vertical-align: 1px; }
+  .s-merged, .s-done { color: var(--ok); } .s-blocked { color: var(--bad); } .s-waiting, .s-not_started { color: var(--muted); }
+  .s-in_progress { color: var(--progress); } .s-pr_raised { color: var(--review); } .s-ready { color: var(--ready); }
+  .areas { display: flex; flex-direction: column; gap: 12px; max-width: 760px; }
+  .area { display: grid; grid-template-columns: minmax(160px, 2fr) 3fr auto; align-items: center; gap: 14px; }
+  .area-n { color: var(--muted); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .area-n b { color: var(--fg); }
+  @media (max-width: 520px) { .area { grid-template-columns: 1fr auto; } .area .bar { grid-column: 1 / -1; grid-row: 2; } h1 { font-size: 26px; } }
+  details > summary { cursor: pointer; font-size: 20px; font-weight: 600; }
+  details[open] > summary { margin-bottom: 14px; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .how p { color: var(--muted); max-width: 760px; margin: 0 0 8px; }
+  .error { color: var(--bad); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>InBoxta build progress</h1>
+    <p class="big" id="headline">Loading the plan…</p>
+    <div class="bar" role="img" aria-label="Share of all steps that are done"><div id="bar" style="width:0"></div></div>
+    <p class="muted" id="latest"></p>
+    <p class="muted" id="fresh"></p>
+  </header>
+
+  <div class="alert" id="blocked" hidden></div>
+
+  <section>
+    <h2>Who is doing what</h2>
+    <div class="people">
+      <article class="card" data-person="Gauri">
+        <div class="card-head"><div><h3>Gauri</h3><p class="role">Email and AI features, Google verification</p></div><span class="score"></span></div>
+        <h4>Working on now</h4><ul class="list now"></ul>
+        <h4>Can start next</h4><p class="next"></p>
+      </article>
+      <article class="card" data-person="Pravin">
+        <div class="card-head"><div><h3>Pravin</h3><p class="role">Screens and design</p></div><span class="score"></span></div>
+        <h4>Working on now</h4><ul class="list now"></ul>
+        <h4>Can start next</h4><p class="next"></p>
+      </article>
+      <article class="card" data-person="Yamini">
+        <div class="card-head"><div><h3>Yamini</h3><p class="role">Screens</p></div><span class="score"></span></div>
+        <h4>Working on now</h4><ul class="list now"></ul>
+        <h4>Can start next</h4><p class="next"></p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>Progress by area</h2>
+    <div class="areas" id="areas"></div>
+  </section>
+
+  <details>
+    <summary>All steps, in order</summary>
+    <div class="scroll"><table><thead><tr><th>Step</th><th>Who</th><th>Status</th></tr></thead><tbody id="all"></tbody></table></div>
+  </details>
+
+  <details class="how">
+    <summary>How this page works</summary>
+    <p>The plan has 50 steps. Each one moves by itself when work happens in the code: starting work on a step marks it In progress, sending it for review marks it In review, and accepting it into the product marks it Done.</p>
+    <p>A step that has not started can start now once the steps before it are done; otherwise it waits for them. Large steps built in several parts stay In progress until their owner marks them done. Design work, which happens outside the code, is marked by its owner.</p>
+    <p>This page checks for changes every 15 minutes.</p>
+  </details>
+</main>
+
+<script>
+(() => {
+  const LABEL = { ready: 'Can start now', waiting: 'Waiting', in_progress: 'In progress', pr_raised: 'In review', blocked: 'Blocked', merged: 'Done', done: 'Done', not_started: 'Not started' };
+  const ACTIVE = ['in_progress', 'pr_raised', 'blocked'];
+  const AREAS = [
+    ['foundation', 'Foundation: roles, sign-up, mailboxes'],
+    ['backend', 'Email and AI features'],
+    ['screens', 'Screens'],
+    ['designs', 'Designs'],
+    ['approvals', 'Google and Microsoft approvals'],
+  ];
+  const area = (id) => (id === '0' || /^A\d+$/.test(id) ? 'foundation' : /^B\d+$/.test(id) ? 'backend' : id.startsWith('UI-') ? 'screens' : /^D\d+$/.test(id) ? 'designs' : 'approvals');
+  const isDone = (s) => s.state === 'merged' || s.state === 'done';
+  const who = (login) => String(login || '').replace(/BizzFly$/i, '').replace(/^GauriP$/, 'Gauri');
+  const day = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+  const ago = (iso) => {
+    const min = Math.round((Date.now() - new Date(iso)) / 60000);
+    return min < 2 ? 'just now' : min < 60 ? min + ' minutes ago' : min < 48 * 60 ? Math.round(min / 60) + ' hours ago' : day(iso);
+  };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const chip = (state) => el('span', 'chip s-' + state, LABEL[state] || state);
+  const name = (s) => { const span = el('span'); span.append(el('span', 'step', s.title), el('span', 'code', s.id)); return span; };
+  const $ = (sel) => document.querySelector(sel);
+
+  function board(steps) {
+    const complete = new Set(steps.filter((s) => s.status === 'merged' || s.status === 'done').map((s) => s.id));
+    return steps.map((s) => {
+      const waiting = (s.deps || []).filter((d) => !complete.has(d));
+      return { ...s, state: s.status === 'not_started' ? (waiting.length ? 'waiting' : 'ready') : s.status, waiting_on: waiting.join(', ') };
+    });
+  }
+
+  function render(data) {
+    const rows = board(data.steps);
+    const n = (...st) => rows.filter((r) => st.includes(r.state)).length;
+    const done = n('merged', 'done');
+
+    const head = $('#headline');
+    head.replaceChildren(
+      el('b', null, String(done)), ' of ', el('b', null, String(rows.length)), ' steps done · ',
+      el('b', null, String(n(...ACTIVE))), ' being worked on · ', el('b', null, String(n('ready'))), ' can start now');
+    $('#bar').style.width = (100 * done / rows.length).toFixed(1) + '%';
+
+    const last = rows.filter((r) => r.updated && r.updated.at && r.updated.by !== 'tracker setup')
+      .sort((a, b) => b.updated.at.localeCompare(a.updated.at))[0];
+    $('#latest').textContent = last ? 'Latest change: ' + last.title + ' (' + last.id + '): ' + last.updated.what + ', by ' + who(last.updated.by) + ', ' + ago(last.updated.at) + '.' : '';
+
+    const blocked = rows.filter((r) => r.state === 'blocked');
+    const box = $('#blocked');
+    box.hidden = !blocked.length;
+    box.replaceChildren(el('b', null, 'Blocked: '), blocked.map((r) => r.title + ' (' + r.id + ', ' + r.owner + ')' + (r.note ? ': ' + r.note : '')).join('; '));
+
+    for (const card of document.querySelectorAll('.card')) {
+      const person = card.dataset.person;
+      const mine = rows.filter((r) => r.owner.includes(person));
+      card.querySelector('.score').replaceChildren(el('b', null, String(mine.filter(isDone).length)), ' of ', el('b', null, String(mine.length)), ' done');
+      const now = mine.filter((r) => ACTIVE.includes(r.state));
+      const ul = card.querySelector('.now');
+      ul.replaceChildren(...(now.length ? now.map((r) => {
+        const li = el('li');
+        li.append(chip(r.state), name(r));
+        if (r.note) li.append(el('span', 'note', r.note));
+        return li;
+      }) : [el('li', 'none', 'Nothing in progress right now.')]));
+      const ready = mine.filter((r) => r.state === 'ready');
+      const next = card.querySelector('.next');
+      if (!ready.length) next.replaceChildren(el('span', 'none', 'Nothing yet: their next steps wait for earlier ones.'));
+      else next.textContent = ready.slice(0, 4).map((r) => r.title).join(' · ') + (ready.length > 4 ? ' · and ' + (ready.length - 4) + ' more' : '');
+    }
+
+    $('#areas').replaceChildren(...AREAS.map(([key, label]) => {
+      const mine = rows.filter((r) => area(r.id) === key);
+      const d = mine.filter(isDone).length;
+      const row = el('div', 'area');
+      const bar = el('div', 'bar'); bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', label + ': ' + d + ' of ' + mine.length + ' done');
+      const fill = el('div'); fill.style.width = (mine.length ? 100 * d / mine.length : 0).toFixed(1) + '%'; bar.append(fill);
+      const count = el('span', 'area-n'); count.append(el('b', null, String(d)), ' of ', el('b', null, String(mine.length)));
+      row.append(el('span', null, label), bar, count);
+      return row;
+    }));
+
+    $('#all').replaceChildren(...rows.map((r) => {
+      const tr = el('tr');
+      const step = el('td'); step.append(name(r));
+      const st = el('td'); st.append(chip(r.state));
+      if (r.state === 'waiting') st.append('for ' + r.waiting_on);
+      tr.append(step, el('td', null, r.owner), st);
+      return tr;
+    }));
+  }
+
+  async function load() {
+    try {
+      const res = await fetch('steps.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      render(data);
+      $('#fresh').textContent = data.updated && data.updated.at ? 'Tracker last written ' + ago(data.updated.at) + '. This page reloads its data every 5 minutes while open.' : '';
+    } catch (e) {
+      const h = $('#headline');
+      h.className = 'big error';
+      h.textContent = 'Could not load the plan (' + e.message + '). Try reloading the page.';
+    }
+  }
+  load();
+  setInterval(load, 5 * 60 * 1000);
+})();
+</script>
+</body>
+</html>
