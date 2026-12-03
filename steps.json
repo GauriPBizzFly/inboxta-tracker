@@ -1,8 +1,8 @@
 {
   "updated": {
-    "at": "2026-12-03T12:41:52.700Z",
-    "by": "PravinBizzFly",
-    "what": "UI-10 PR raised (#45)"
+    "at": "2026-12-03T12:44:04.978Z",
+    "by": "GauriPBizzFly",
+    "what": "B2 PR raised (#46)"
   },
   "steps": [
     {
@@ -973,9 +973,36 @@
       ],
       "when": "",
       "slices": true,
-      "status": "not_started",
+      "status": "pr_raised",
       "note": "",
-      "prs": []
+      "prs": [
+        {
+          "number": 46,
+          "title": "feat(B2): rule-based OTP and security filter before AI, needs-analysis state (slice 1)",
+          "url": "https://github.com/rahul1xl/MailAgent/pull/46",
+          "author": "GauriPBizzFly",
+          "state": "open"
+        }
+      ],
+      "updated": {
+        "at": "2026-12-03T12:44:04.978Z",
+        "by": "GauriPBizzFly",
+        "what": "PR #46 opened"
+      },
+      "history": [
+        {
+          "status": "in_progress",
+          "at": "2026-12-03T12:43:59.528Z",
+          "by": "GauriPBizzFly",
+          "what": "branch feat/b2-otp-filter"
+        },
+        {
+          "status": "pr_raised",
+          "at": "2026-12-03T12:44:04.978Z",
+          "by": "GauriPBizzFly",
+          "what": "PR #46 opened"
+        }
+      ]
     },
     {
       "order": "26",
