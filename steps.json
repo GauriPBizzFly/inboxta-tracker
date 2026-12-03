@@ -1,8 +1,8 @@
 {
   "updated": {
-    "at": "2026-12-03T12:38:34.270Z",
+    "at": "2026-12-03T12:41:52.700Z",
     "by": "PravinBizzFly",
-    "what": "UI-10 in progress"
+    "what": "UI-10 PR raised (#45)"
   },
   "steps": [
     {
@@ -748,13 +748,21 @@
         "A3"
       ],
       "when": "",
-      "status": "in_progress",
+      "status": "pr_raised",
       "note": "",
-      "prs": [],
+      "prs": [
+        {
+          "number": 45,
+          "title": "feat(ui-10): first-admin invitation accept page",
+          "url": "https://github.com/rahul1xl/MailAgent/pull/45",
+          "author": "PravinBizzFly",
+          "state": "open"
+        }
+      ],
       "updated": {
-        "at": "2026-12-03T12:38:34.270Z",
+        "at": "2026-12-03T12:41:52.700Z",
         "by": "PravinBizzFly",
-        "what": "branch ui/10-invite-accept"
+        "what": "PR #45 opened"
       },
       "history": [
         {
@@ -762,6 +770,12 @@
           "at": "2026-12-03T12:38:34.270Z",
           "by": "PravinBizzFly",
           "what": "branch ui/10-invite-accept"
+        },
+        {
+          "status": "pr_raised",
+          "at": "2026-12-03T12:41:52.700Z",
+          "by": "PravinBizzFly",
+          "what": "PR #45 opened"
         }
       ]
     },
@@ -776,9 +790,22 @@
         "A3"
       ],
       "when": "",
-      "status": "not_started",
+      "status": "in_progress",
       "note": "",
-      "prs": []
+      "prs": [],
+      "updated": {
+        "at": "2026-12-03T12:41:04.859Z",
+        "by": "YaminiBizzFly",
+        "what": "branch ui/09-onboarding"
+      },
+      "history": [
+        {
+          "status": "in_progress",
+          "at": "2026-12-03T12:41:04.859Z",
+          "by": "YaminiBizzFly",
+          "what": "branch ui/09-onboarding"
+        }
+      ]
     },
     {
       "order": "14",
